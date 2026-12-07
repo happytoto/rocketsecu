@@ -124,7 +124,9 @@ export function HomeRocket({ hero, services, extent, titleId }: HomeRocketProps)
             {hero.lead ? <p className={styles.lead}>{hero.lead}</p> : null}
             {/* 스크립트가 꺼진 브라우저에서는 data-home-hint로 찾아 숨긴다 */}
             <p className={styles.hint} data-home-hint="">
-              <Label leader>{hero.scrollHint}</Label>
+              <Label leader className={styles.hintLabel}>
+                {hero.scrollHint}
+              </Label>
             </p>
           </div>
         </div>

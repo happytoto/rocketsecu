@@ -9,18 +9,20 @@
 /* ── 무대 크기 ───────────────────────────────────────────── */
 
 /*
- * 무대는 붙어 있는 헤더 바로 아래에 붙는다.
- * 높이: 넓은 화면은 헤더 아래를 꽉 채운다.
- * 세로로 긴 휴대폰은 그림(폭의 4/3)보다 화면이 훨씬 길어서, 처음 열었을 때 보이는 높이
- * (긴급 접수 바와 헤더 두 줄을 뺀 높이)에 맞춘다. 그래야 그림 아래의 소개 문장이 첫 화면에 들어온다.
- * 화면이 짧아 그림 위아래에 글자 놓을 자리(108px)가 모자라면 헤더 아래를 꽉 채우는 쪽으로 늘린다.
+ * 무대의 높이와 붙는 자리.
+ *   --home-first-h  처음 열었을 때 보이는 높이(긴급 접수 바와 헤더를 뺀 높이)
+ *   --home-stuck-h  무대가 붙어 있을 때 보이는 높이(붙어 남는 헤더만 뺀 높이)
+ * 넓은 화면은 붙어 있을 때 보이는 높이를 꽉 채운다.
+ * 세로로 긴 휴대폰은 그림(폭의 4/3)이 들어가는 만큼만 잡되, 처음 화면보다 낮아지지는 않는다.
+ * 글자 자리를 따로 더하지 않는다: 그림 위아래에 자리가 남으면 거기에, 모자라면 로켓 왼쪽에 글자를 둔다(아래 "제목").
+ * 무대가 보이는 높이보다 낮으면 남는 높이를 위아래로 반씩 나눠, 붙어 있는 동안 그림이 화면 가운데에 온다.
  */
 .rocket[data-rocket] {
-  --rocket-stage-top: var(--sticky-h);
-  --rocket-stage-height: max(
-    calc(100svh - var(--bar-h) - var(--header-brand-h) - var(--header-nav-h)),
-    min(calc(100svh - var(--sticky-h)), calc(100vw * 4 / 3 + 108px))
-  );
+  --home-first-h: calc(100svh - var(--bar-h) - var(--header-brand-h) - var(--header-nav-h));
+  --home-stuck-h: calc(100svh - var(--sticky-h));
+  /* 2px: 무대가 정확히 3:4면 반올림에 따라 세로 무대 조건(3/4 이하)이 어긋난다 */
+  --rocket-stage-height: max(var(--home-first-h), min(var(--home-stuck-h), calc(100vw * 4 / 3 + 2px)));
+  --rocket-stage-top: calc(var(--sticky-h) + (var(--home-stuck-h) - var(--rocket-stage-height)) / 2);
 }
 
 /* ── 제목 ────────────────────────────────────────────────── */
@@ -35,8 +37,6 @@
   position: absolute;
   inset: 0;
   container-type: size;
-  opacity: calc(1 - var(--hero-fade));
-  transform: translateY(calc(var(--hero-fade) * -24px));
 }
 
 /*
@@ -51,6 +51,9 @@
   display: flex;
   flex-direction: column;
   gap: clamp(14px, 2.6cqh, 26px);
+  /* 스크롤이 시작되면 글자가 물러난다. 무대(.hero)가 크기 기준이라, 물러나는 값은 그 안쪽에 건다 */
+  opacity: calc(1 - var(--hero-fade));
+  transform: translateY(calc(var(--hero-fade) * -24px));
 }
 
 /* 첫 줄("보안의 네 가지 일을", 8.1em)이 글자 자리에 한 줄로 들어가는 크기 */
@@ -76,14 +79,58 @@
   color: var(--ink);
 }
 
-/* 세로로 긴 무대(휴대폰): 그림 위 빈 자리에 제목, 아래 빈 자리에 소개와 안내 */
-@container (max-aspect-ratio: 3 / 4) {
+/*
+ * 휴대폰(세로 화면). 그림이 무대를 거의 다 채워서 글자를 위아래에 둘 자리가 없다.
+ * 조립된 로켓은 휴대폰용 그림의 가로 44~72%에 서 있다. 그 왼쪽 빈 자리에 제목과 소개를 세로로 쌓는다.
+ * 처음 열었을 때 제목, 소개, 로켓이 함께 보이고 글자가 로켓을 가리지 않는다.
+ * 조건은 휴대폰용 그림을 고르는 조건(RocketSequence의 3/4 이하)과 같고, 태블릿은 넓은 화면 배치를 쓴다.
+ */
+@media (max-aspect-ratio: 3 / 4) and (max-width: 767px) {
+  .heroInner {
+    --hero-col: calc(44cqw - 8px - var(--gutter)); /* 화면 왼쪽 여백부터 로켓 몸통 앞까지 */
+
+    inset: 0 auto auto 0;
+    width: calc(var(--hero-col) + var(--gutter));
+    padding: 24px 0 0 var(--gutter);
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  /* 가장 긴 줄("가지 일을", "한 회사가", 4.3em)이 한 줄에 들어가는 크기 */
+  .title {
+    font-size: clamp(1.25rem, calc(var(--hero-col) / 4.4), 2.125rem);
+  }
+
+  .sub {
+    gap: 10px;
+  }
+
+  .lead {
+    max-width: none;
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+
+  /* 좁은 단에서는 안내 앞의 짧은 선을 뺀다(글자가 두 줄로 접힌다) */
+  .hint .hintLabel::before {
+    display: none;
+  }
+}
+
+/*
+ * 세로로 아주 긴 무대: 그림 위아래에 띠가 88px쯤씩 남는다(무대 높이가 폭의 25/14 이상).
+ * 위쪽 띠에 제목, 아래쪽 띠에 소개와 안내를 둔다. 글자가 그림 밖에 있으니 분해되는 동안에도 그대로 둔다.
+ * 띠가 비지 않고, 제목이 분해도의 설명이 된다. 스크롤 안내만 물러난다.
+ */
+@container (max-aspect-ratio: 14 / 25) and (min-width: 350px) {
   .heroInner {
     inset: 0;
     width: auto;
     padding: 14px var(--gutter) 12px;
     justify-content: space-between;
     gap: 0;
+    opacity: 1;
+    transform: none;
   }
 
   .title {
@@ -95,9 +142,15 @@
   }
 
   .lead {
-    max-width: none;
     font-size: clamp(0.875rem, 4.1cqw, 1rem);
-    line-height: 1.55;
+  }
+
+  .hint {
+    opacity: calc(1 - var(--hero-fade));
+  }
+
+  .hint .hintLabel::before {
+    display: block;
   }
 }
 
@@ -313,12 +366,12 @@
   .hero {
     position: static;
     container-type: normal;
-    opacity: 1;
-    transform: none;
   }
 
   .heroInner {
     position: static;
+    opacity: 1;
+    transform: none;
     width: min(100%, var(--page-max));
     margin-inline: auto;
     padding: clamp(28px, 5vw, 56px) var(--gutter) clamp(36px, 6vw, 72px);
