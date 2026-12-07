@@ -70,9 +70,9 @@
 자세한 내용은 `ralph/notes/S1-7.md`.
 - 주소: `/docs`, `/docs/[slug]`, `/terms`, `/privacy`. `/docs/terms`와 `/docs/privacy`는 고정 주소로 넘긴다.
 - 본문 규칙은 `lib/markdown.tsx`의 `renderMarkdown(source)` 한 곳이다(본문과 목차를 함께 준다). S2의 관리자 미리보기도 이것을 쓴다.
-- `lib/content.ts`에 `server-only`를 붙이면 vitest가 깨진다. 붙이려면 `vitest.config.mts`에서 그 모듈을 빈 모듈로 바꿔야 한다(아직 안 함).
+- `lib/content.ts`는 `server-only`다. 클라이언트 컴포넌트에서 부르면 빌드가 실패한다. 서버에서 읽어 props로 내린다. vitest에서는 `tests/stubs/server-only.ts`가 대신한다.
 - 인쇄 색은 CSS 시스템 색(`Canvas`, `CanvasText`, `GrayText`)을 쓴다. 인쇄에서만 허용한다.
 - 약관과 처리방침 본문에 "확인 필요"가 남아 있다(약관 7곳, 처리방침 11곳). 본문은 콘텐츠라 화면이 가리지 않는다. 전환(S5) 전에 콘텐츠에서 채운다.
-- `content/schema.ts`는 본문 안 `#` 링크에 영문 소문자만 받는다. 한글 제목 id로 가는 링크를 쓰려면 스키마를 고친다.
+- 본문 안 `#` 링크는 한글 제목 id도 받는다.
 - 헤더와 하단에 `/docs`로 가는 링크가 아직 없다.
 - `npm run e2e`는 기본 포트 3100을 쓴다. 병렬로 돌릴 때는 `E2E_PORT`로 바꾼다.

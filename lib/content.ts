@@ -1,3 +1,4 @@
+import 'server-only'
 import { z } from 'zod'
 import { collections, type Collection, type ContentOf } from '@/content/schema'
 import { seed } from '@/content/seed'

@@ -31,7 +31,7 @@ export type DocCategory = (typeof DOC_CATEGORIES)[number]
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 // 사이트 안 경로(`/cert`, `/response#apply`), 같은 화면의 칸(`#apply`), 바깥 주소는 https·mailto·tel만.
-const HREF = /^(?:\/(?!\/)|#[a-z]|https:\/\/|mailto:|tel:)/
+const HREF = /^(?:\/(?!\/)|#[^\s#]|https:\/\/|mailto:|tel:)/
 
 const tidy = (value: string) => value === value.trim()
 
