@@ -1,0 +1,31 @@
+{
+  "rev": "a557b5e1",
+  "source": {
+    "count": 121,
+    "width": 1920,
+    "height": 1080
+  },
+  "quality": 82,
+  "sets": {
+    "pc": {
+      "path": "/rocket/pc",
+      "count": 121,
+      "width": 1600,
+      "height": 900,
+      "step": 1,
+      "cropX": 0,
+      "cropWidth": 1920,
+      "bytes": 3430068
+    },
+    "mobile": {
+      "path": "/rocket/mobile",
+      "count": 61,
+      "width": 810,
+      "height": 1080,
+      "step": 2,
+      "cropX": 494,
+      "cropWidth": 810,
+      "bytes": 1800308
+    }
+  }
+}
