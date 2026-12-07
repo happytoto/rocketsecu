@@ -213,7 +213,7 @@ export function ApplyForm({ form, source, action = submitApplication, header = t
             ))}
           </dl>
           <p className={styles.hint}>{FORM_COPY.consentRefuse}</p>
-          <Link href={PRIVACY_HREF} prefetch={false} className={styles.link}>
+          <Link href={PRIVACY_HREF} className={styles.link}>
             {FORM_COPY.privacyLink}
           </Link>
           <label className={styles.option}>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FRAME_SETS } from '@/components/rocket/sequence'
 import type { RocketVariant } from '@/components/rocket/sequence'
-import { ROCKET_MAP_ID, modulePoster, moduleView, moduleWindow, viewOverlap } from '@/components/service/module-view'
+import { modulePoster, moduleView, moduleWindow, viewOverlap } from '@/components/service/module-view'
 import { ROCKET_FRAME, ROCKET_MODULES } from '@/content/rocket-map'
 import { SERVICE_MODULES } from '@/content/schema'
 
@@ -9,20 +9,21 @@ const VARIANTS: RocketVariant[] = ['pc', 'mobile']
 const cases = SERVICE_MODULES.flatMap((module) => VARIANTS.map((variant) => [module, variant] as const))
 
 describe('서비스 화면의 큰 그림', () => {
-  it('콘텐츠의 모듈 이름 넷이 좌표표의 모듈 하나씩에 이어진다', () => {
-    const ids = SERVICE_MODULES.map((module) => ROCKET_MAP_ID[module])
-    expect(new Set(ids).size).toBe(4)
-    for (const id of ids) expect(ROCKET_MODULES[id].service).not.toBeNull()
-    expect(ROCKET_MODULES[ROCKET_MAP_ID.shellLeft].service).toBe('cert')
-    expect(ROCKET_MODULES[ROCKET_MAP_ID.shellRight].service).toBe('response')
-    expect(ROCKET_MODULES[ROCKET_MAP_ID.nose].service).toBe('check')
-    expect(ROCKET_MODULES[ROCKET_MAP_ID.engine].service).toBe('talent')
+  it('콘텐츠의 모듈 이름 넷이 그대로 좌표표의 모듈이다(잇는 표가 없다)', () => {
+    for (const name of SERVICE_MODULES) {
+      expect(ROCKET_MODULES[name].id).toBe(name)
+      expect(ROCKET_MODULES[name].service).not.toBeNull()
+    }
+    expect(ROCKET_MODULES.shellLeft.service).toBe('cert')
+    expect(ROCKET_MODULES.shellRight.service).toBe('response')
+    expect(ROCKET_MODULES.nose.service).toBe('check')
+    expect(ROCKET_MODULES.engine.service).toBe('talent')
   })
 
   it.each(cases)('%s %s: 창이 그 벌의 프레임 안에 있고 모듈 표시 자리를 담는다', (module, variant) => {
     const view = moduleView(module, variant)
     const set = FRAME_SETS[variant]
-    const { point } = ROCKET_MODULES[ROCKET_MAP_ID[module]]
+    const { point } = ROCKET_MODULES[module]
     const epsilon = 1e-9
     expect(view.box.x0).toBeGreaterThanOrEqual(set.cropX0 - epsilon)
     expect(view.box.x1).toBeLessThanOrEqual(set.cropX1 + epsilon)
@@ -57,7 +58,7 @@ describe('서비스 화면의 큰 그림', () => {
     expect(view.image.left + view.image.width).toBeGreaterThanOrEqual(100 - 1e-6)
     expect(view.image.top + view.image.height).toBeGreaterThanOrEqual(100 - 1e-6)
     // 모듈 표시 자리가 계산한 곳에 놓인다.
-    const { point } = ROCKET_MODULES[ROCKET_MAP_ID[module]]
+    const { point } = ROCKET_MODULES[module]
     const inSet = (point.x - set.cropX0) / (set.cropX1 - set.cropX0)
     expect(view.image.left + inSet * view.image.width).toBeCloseTo(view.focus.x * 100, 6)
     expect(view.image.top + point.y * view.image.height).toBeCloseTo(view.focus.y * 100, 6)

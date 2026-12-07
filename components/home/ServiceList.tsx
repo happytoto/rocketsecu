@@ -35,7 +35,7 @@ export function ServiceList({ services, explodedAlt }: ServiceListProps) {
       <ul className={styles.list}>
         {services.map((service) => (
           <li key={service.id} className={styles.item}>
-            <Link className={styles.link} href={service.href} prefetch={false}>
+            <Link className={styles.link} href={service.href}>
               <RocketStill className={styles.thumb} frame="exploded" focus={STRIP_FOCUS} highlight={service.box} />
               <span className={styles.text}>
                 <Label>{service.part}</Label>

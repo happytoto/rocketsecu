@@ -86,14 +86,14 @@ export function HomeRocket({ hero, services, extent, titleId }: HomeRocketProps)
       {services.map((service) => (
         <RocketMarker
           key={service.id}
-          module={service.mapId}
+          module={service.module}
           className={`${styles.anchor} ${SIDE_CLASS[service.placement.side]} ${HANG_CLASS[service.placement.hang]}`}
           style={{ '--home-px': service.point.x } as CSSProperties}
         >
           <span className={styles.rule} aria-hidden="true" />
           <span className={styles.dot} aria-hidden="true" />
           {/* 넓은 화면: 부품 바깥 여백의 라벨. 서비스 화면으로 가는 링크다. */}
-          <Link className={styles.callout} href={service.href} prefetch={false}>
+          <Link className={styles.callout} href={service.href}>
             <Label>{service.part}</Label>
             <span className={styles.name}>{service.name}</span>
             {service.line ? <span className={styles.line}>{service.line}</span> : null}

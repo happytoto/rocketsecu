@@ -7,7 +7,7 @@
 import type { CSSProperties } from 'react'
 import { ROCKET_MODULES } from '@/content/rocket-map'
 import type { ServiceModule } from '@/content/schema'
-import { ROCKET_MAP_ID, modulePoster } from './module-view'
+import { modulePoster } from './module-view'
 import styles from './service.module.css'
 
 /** 이 폭 아래에서는 휴대폰용 프레임을 쓴다. service.module.css의 미디어 쿼리와 같은 값이다. */
@@ -26,7 +26,7 @@ export interface ModulePosterProps {
 
 export function ModulePoster({ module, alt, labels, className }: ModulePosterProps) {
   const { pc, mobile } = modulePoster(module)
-  const part = ROCKET_MODULES[ROCKET_MAP_ID[module]].part
+  const part = ROCKET_MODULES[module].part
   const style = {
     '--rk-pc-aspect': pc.aspect,
     '--rk-pc-w': percent(pc.image.width),

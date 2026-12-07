@@ -11,8 +11,16 @@ const MODULES: { id: string; name: string }[] = site.home.modules.map((entry: { 
   name: read(`services/${entry.service}.json`).name,
 }))
 const SERVICE_HREFS = MODULES.map((service) => `/${service.id}`)
-/** 메뉴 순서 */
-const APPLY_HREFS = ['cert', 'response', 'check', 'talent'].map((id) => `/${id}#apply`)
+/** 메뉴 순서(services 문서의 order) */
+const MENU: { id: string; order: number }[] = MODULES.map((service) => read(`services/${service.id}.json`)).sort(
+  (a: { order: number }, b: { order: number }) => a.order - b.order,
+)
+const closing = site.home.closing
+/** 신청 칸 옆의 서비스별 신청 링크. 긴급 접수 버튼과 같은 곳으로 가는 줄(해킹대응)은 빠진다. */
+const DIRECT_HREFS = MENU.map((service) => `/${service.id}#apply`).filter((href) => href !== closing.emergency.href)
+/** 신청 칸 안의 링크 순서: 양식의 개인정보처리방침, 서비스별 신청, 긴급 접수 */
+const APPLY_LINKS = ['/privacy', ...DIRECT_HREFS, closing.emergency.href]
+const PREVIEW_NOTICE = '미리보기에서는 접수되지 않습니다'
 
 /** 로켓 스크롤 구간의 진행도 p 자리로 간다. */
 async function scrollToProgress(page: Page, progress: number) {
@@ -31,6 +39,31 @@ const serviceLinks = (page: Page) => page.getByRole('main').locator(SERVICE_HREF
 
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
+/**
+ * 지금부터 나가는 요청을 적는다. 화면에 보이는 링크를 미리 받는 요청은 따로 센다:
+ * 같은 사이트로 가는 GET이고, 화면 주소에 _rsc 하나만 붙으며, 본문이 없다(양식 값을 싣지 못한다).
+ */
+function watchRequests(page: Page) {
+  const origin = new URL(page.url()).origin
+  const all: { line: string; prefetch: boolean }[] = []
+  page.on('request', (request) => {
+    const url = new URL(request.url())
+    const prefetch =
+      request.method() === 'GET' &&
+      url.origin === origin &&
+      request.postData() === null &&
+      [...url.searchParams.keys()].join() === '_rsc' &&
+      /^[\w-]+$/.test(url.searchParams.get('_rsc') ?? '')
+    all.push({ line: `${request.method()} ${request.url()}`, prefetch })
+  })
+  return {
+    /** 링크 미리 받기가 아닌 요청. 양식을 내도 비어 있어야 한다. */
+    sent: () => all.filter((entry) => !entry.prefetch).map((entry) => entry.line),
+    /** 어떤 요청에도(미리 받기 포함) 이 글자가 실리지 않았는가 */
+    carries: (text: string) => all.some((entry) => decodeURIComponent(entry.line).includes(text)),
+  }
+}
 
 test('첫 화면이 열리고 콘솔 오류와 가로 넘침이 없다', async ({ page }) => {
   const errors: string[] = []
@@ -136,18 +169,112 @@ test('분해가 끝나면 서비스 넷이 이름과 함께 보이고, 각 서�
   expect(order).toEqual([site.home.hero.title, site.home.core.title, site.home.closing.title])
 })
 
-test('신청 칸은 서비스 넷의 신청 칸과 긴급 접수로 보낸다', async ({ page }) => {
+test('신청 칸: 문의 양식이 가운데 있고, 서비스별 신청과 긴급 접수가 그 옆에 있다', async ({ page }) => {
   await page.goto('/#apply')
   const apply = page.locator('#apply')
-  await expect(apply.getByRole('heading', { level: 2 })).toHaveText(site.home.closing.title)
-  await expect(apply.getByRole('heading', { level: 2 })).toBeInViewport({ ratio: 1 })
-  expect(await apply.getByRole('link').evaluateAll((list) => list.map((link) => link.getAttribute('href')))).toEqual([
-    ...APPLY_HREFS,
-    site.home.closing.emergency.href,
-  ])
-  await expect(apply.getByRole('link', { name: site.home.closing.emergency.label })).toBeVisible()
-  // 양식은 다른 부품이 끼운다. 자리만 있다.
-  await expect(apply.locator('[data-apply-form-slot]')).toHaveCount(1)
+  const title = apply.getByRole('heading', { level: 2 })
+  await expect(title).toHaveText(closing.title)
+  await expect(title).toBeInViewport({ ratio: 1 })
+  // 붙어 있는 헤더에 제목이 가려지지 않는다.
+  const headerBottom = await page.getByRole('banner').evaluate((node) => node.getBoundingClientRect().bottom)
+  await expect.poll(async () => (await title.boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(headerBottom)
+  await expect(apply).toContainText(closing.lead)
+
+  // 양식은 자리 안에 하나, 설정은 site.home.closing.form 그대로다.
+  const form = apply.locator('[data-apply-form-slot] [data-form-kind="inquiry"]')
+  await expect(form).toHaveCount(1)
+  await expect(form.getByRole('button', { name: closing.form.submitLabel })).toBeVisible()
+  await expect(form).toContainText(closing.form.notice)
+  for (const option of closing.form.choices[0].options as string[]) {
+    await expect(form.getByRole('checkbox', { name: option, exact: true })).toHaveCount(1)
+  }
+
+  // 서비스를 이미 정한 방문자의 길: 서비스별 신청 칸 셋과 긴급 접수 하나. 해킹대응은 긴급 접수 버튼만 맡는다.
+  expect(DIRECT_HREFS).toEqual(['/cert#apply', '/check#apply', '/talent#apply'])
+  expect(await apply.getByRole('link').evaluateAll((list) => list.map((link) => link.getAttribute('href')))).toEqual(APPLY_LINKS)
+  const direct = apply.getByRole('navigation', { name: closing.direct.title })
+  expect(await direct.getByRole('link').evaluateAll((list) => list.map((link) => link.getAttribute('href')))).toEqual(DIRECT_HREFS)
+  await expect(apply.locator(`a[href="${closing.emergency.href}"]`)).toHaveCount(1)
+  await expect(apply.getByRole('link', { name: closing.emergency.label })).toBeVisible()
+
+  // 양식이 먼저, 서비스별 신청이 그다음이다(좁은 화면은 아래, 넓은 화면은 오른쪽).
+  const formBox = (await form.boundingBox())!
+  const directBox = (await direct.boundingBox())!
+  const viewport = page.viewportSize()!
+  if (viewport.width >= 900) {
+    expect(directBox.x).toBeGreaterThanOrEqual(formBox.x + formBox.width)
+    expect(formBox.width).toBeGreaterThan(directBox.width * 1.8)
+  } else {
+    expect(directBox.y).toBeGreaterThanOrEqual(formBox.y + formBox.height)
+  }
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+})
+
+test('헤더의 신청을 누르면 신청 칸 제목이 헤더 밑에 가려지지 않고 보인다', async ({ page }) => {
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  await page.getByRole('banner').getByRole('link', { name: site.nav.cta.label, exact: true }).click()
+  await expect(page).toHaveURL(/\/#apply$/)
+  const title = page.locator('#apply').getByRole('heading', { level: 2 })
+  await expect(title).toBeInViewport({ ratio: 1 })
+  // 스크롤이 멈춘 뒤의 자리로 본다.
+  await expect
+    .poll(async () => {
+      const headerBottom = await page.getByRole('banner').evaluate((node) => node.getBoundingClientRect().bottom)
+      const top = (await title.boundingBox())?.y ?? -1
+      return top >= headerBottom && top <= page.viewportSize()!.height / 2
+    })
+    .toBe(true)
+})
+
+test('신청 칸의 양식: 빈 채로 내면 칸마다 오류를 알리고, 채워 내면 미리보기 안내가 뜬다', async ({ page }) => {
+  const errors: string[] = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/#apply')
+  await page.waitForLoadState('networkidle')
+  const form = page.locator('#apply [data-form-kind="inquiry"]')
+  const submit = form.getByRole('button', { name: closing.form.submitLabel })
+
+  await submit.click()
+  const company = form.getByLabel('회사명')
+  await expect(company).toBeFocused()
+  await expect(company).toHaveAttribute('aria-invalid', 'true')
+  // 초점이 간 칸이 붙어 있는 헤더에 가려지지 않는다.
+  await expect(company).toBeInViewport({ ratio: 1 })
+  const headerBottom = await page.getByRole('banner').evaluate((node) => node.getBoundingClientRect().bottom)
+  expect((await company.boundingBox())!.y).toBeGreaterThanOrEqual(headerBottom)
+  for (const label of ['담당자 이름', '연락처', '문의 내용']) {
+    await expect(form.getByLabel(label, { exact: false }).first()).toHaveAttribute('aria-invalid', 'true')
+  }
+  await expect(form.locator('input[name="consent"]')).toHaveAttribute('aria-invalid', 'true')
+  await expect(form.getByRole('status')).toHaveCount(0)
+  // 오류가 떠도 화면이 옆으로 넘치지 않는다.
+  expect(await overflow(page)).toBeLessThanOrEqual(0)
+
+  await company.fill('로켓시큐 시험')
+  await form.getByLabel('담당자 이름').fill('홍길동')
+  await form.getByLabel('연락처').fill('hong@example.com')
+  await form.getByRole('checkbox', { name: '취약점점검', exact: true }).check()
+  await form.getByRole('checkbox', { name: '아직 모르겠어요', exact: true }).check()
+  await form.getByLabel('문의 내용').fill('어느 서비스가 맞는지 상담을 받고 싶습니다.')
+  await form.getByRole('checkbox', { name: '위 내용을 확인했고 동의합니다' }).check()
+
+  // 미리보기에서는 밖으로 나가는 요청이 없다.
+  await page.waitForLoadState('networkidle')
+  const requests = watchRequests(page)
+  await submit.click()
+  const result = form.getByRole('status')
+  await expect(result).toContainText(PREVIEW_NOTICE)
+  await expect(result).toBeInViewport()
+  await expect(form.locator('[aria-invalid="true"]')).toHaveCount(0)
+  await page.waitForLoadState('networkidle')
+  expect(requests.sent()).toEqual([])
+  for (const value of ['홍길동', 'hong@example.com', '상담을 받고']) expect(requests.carries(value), value).toBe(false)
+  expect(new URL(page.url()).search).toBe('')
+  expect(errors).toEqual([])
 })
 
 test('키보드 Tab으로 서비스 넷에 차례로 닿고, 초점이 화면 안에서 보인다', async ({ page }) => {
@@ -184,9 +311,22 @@ test('키보드 Tab으로 서비스 넷에 차례로 닿고, 초점이 화면 �
   }
   expect(reached).toEqual(SERVICE_HREFS)
 
-  // 다음은 신청 칸의 고르기다. 같은 서비스 링크를 두 번 지나지 않는다.
+  // 다음은 신청 칸의 양식 첫 칸이다. 같은 서비스 링크를 두 번 지나지 않는다.
   await page.keyboard.press('Tab')
-  await expect(page.locator(':focus')).toHaveAttribute('href', APPLY_HREFS[0])
+  const first = page.locator(':focus')
+  await expect(first).toHaveAttribute('name', 'company')
+  expect(await first.evaluate((element) => Boolean(element.closest('#apply [data-apply-form-slot]')))).toBe(true)
+
+  // 양식을 지나면 서비스별 신청 링크, 마지막이 긴급 접수다(화면에서 읽는 순서와 같다).
+  await page.locator('#apply form button[type="submit"]').focus()
+  const after: (string | null)[] = []
+  for (let i = 0; i < DIRECT_HREFS.length + 1; i++) {
+    await page.keyboard.press('Tab')
+    const focused = page.locator(':focus')
+    after.push(await focused.getAttribute('href'))
+    await expect(focused).toBeInViewport({ ratio: 1 })
+  }
+  expect(after).toEqual([...DIRECT_HREFS, closing.emergency.href])
 })
 
 test('움직임 줄이기: 캔버스 없이 같은 내용이 같은 순서로 있다', async ({ page }) => {
@@ -223,7 +363,8 @@ test('움직임 줄이기: 캔버스 없이 같은 내용이 같은 순서로 �
     [...document.querySelectorAll('main h1, main h2')].map((heading) => heading.textContent?.trim()),
   )
   expect(order).toEqual([site.home.hero.title, site.home.core.title, site.home.closing.title])
-  await expect(page.locator('#apply').getByRole('link')).toHaveCount(5)
+  // 신청 칸의 링크: 개인정보처리방침, 서비스별 신청, 긴급 접수
+  await expect(page.locator('#apply').getByRole('link')).toHaveCount(APPLY_LINKS.length)
 
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await page.waitForLoadState('networkidle')
@@ -241,9 +382,12 @@ test.describe('스크립트가 꺼진 브라우저', () => {
     expect(body).toMatch(/<h1[^>]*>.*?<\/h1>/s)
     expect(body).toContain(site.home.hero.title)
     for (const href of SERVICE_HREFS) expect(body, href).toMatch(new RegExp(`<a[^>]+href="${href}"`))
-    for (const href of APPLY_HREFS) expect(body, href).toMatch(new RegExp(`<a[^>]+href="${href}"`))
+    for (const href of APPLY_LINKS) expect(body, href).toMatch(new RegExp(`<a[^>]+href="${href}"`))
     expect(body).toContain(site.home.core.title)
     expect(body).toMatch(/<section[^>]+id="apply"/)
+    // 신청 칸의 양식도 서버가 내려준다.
+    expect(body).toMatch(/data-form-kind="inquiry"[^>]*>.*?<form/s)
+    expect(body).toContain(closing.form.submitLabel)
 
     // 화면에서도 보인다: 분해되지 않는 로켓은 한 화면만 차지하고, 서비스 목록이 화면 크기와 상관없이 나온다.
     await page.goto('/')
@@ -260,6 +404,6 @@ test.describe('스크립트가 꺼진 브라우저', () => {
       await expect(link).toBeVisible()
     }
     await expect(page.locator('[data-home-marks]')).toBeHidden()
-    await expect(page.locator('#apply').getByRole('link')).toHaveCount(5)
+    await expect(page.locator('#apply').getByRole('link')).toHaveCount(APPLY_LINKS.length)
   })
 })

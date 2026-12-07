@@ -6,8 +6,10 @@
 // 모듈에 표시를 붙일 때는 마지막 프레임에 멈춘 뒤에 보여준다.
 
 import manifest from '@/components/rocket/manifest.json'
+import type { RocketModule as RocketModuleName } from './schema'
 
-export type RocketModuleId = 'nose' | 'skinLeft' | 'skinRight' | 'engine' | 'core'
+/** 모듈 이름. 콘텐츠 스키마(ROCKET_MODULES)와 같은 이름을 쓴다. */
+export type RocketModuleId = RocketModuleName
 
 /** 모듈이 가리키는 서비스 주소 조각. 코어는 공통 기능이라 서비스가 없다. */
 export type RocketService = 'check' | 'cert' | 'response' | 'talent'
@@ -71,16 +73,16 @@ export const ROCKET_MODULES: Record<RocketModuleId, RocketModule> = {
     box: area(838, 38, 1075, 198),
     separatedFromFrame: 40,
   },
-  skinLeft: {
-    id: 'skinLeft',
+  shellLeft: {
+    id: 'shellLeft',
     part: '좌측 외피',
     service: 'cert',
     point: at(653, 680),
     box: area(524, 183, 782, 920),
     separatedFromFrame: 74,
   },
-  skinRight: {
-    id: 'skinRight',
+  shellRight: {
+    id: 'shellRight',
     part: '우측 외피',
     service: 'response',
     point: at(1200, 680),

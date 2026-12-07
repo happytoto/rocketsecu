@@ -170,7 +170,8 @@ describe('문서 사이의 참조', () => {
   it('사이트 안 링크가 모두 있는 주소를 가리킨다', async () => {
     const all = await loadAll()
     const legal = new Set(['terms', 'privacy'])
-    const routes = new Set<string>(['/'])
+    // 첫 화면과 문서 목록(/docs)은 콘텐츠 문서 없이 있는 주소다.
+    const routes = new Set<string>(['/', '/docs'])
     for (const service of all.services) routes.add(`/${service.id}`)
     for (const doc of all.docs) routes.add(legal.has(doc.id) ? `/${doc.id}` : `/docs/${doc.id}`)
 
@@ -234,7 +235,46 @@ describe('SPEC이 정한 내용', () => {
   it('첫 화면: 코어의 공통 기능 넷', async () => {
     const { site } = await loadAll()
     expect(site.home.core.items.map((item) => item.key).sort()).toEqual([...CORE_FUNCTIONS].sort())
-    expect(site.nav.items.map((item) => item.href).sort()).toEqual(['/cert', '/check', '/response', '/talent'])
+  })
+
+  it('메뉴 항목은 site 문서에 없다: 서비스 문서가 메뉴다', async () => {
+    const { site, services } = await loadAll()
+    expect(Object.keys(site.nav).sort()).toEqual(['cta', 'label'])
+    expect(site.nav.cta.href).toBe('/#apply')
+    // 하단 묶음에도 서비스 주소를 따로 적지 않는다(서비스 묶음은 서비스 문서에서 만든다).
+    const footerHrefs = site.footer.groups.flatMap((group) => group.links.map((link) => link.href))
+    for (const service of services) expect(footerHrefs).not.toContain(`/${service.id}`)
+    expect(footerHrefs).toEqual(['/docs', '/terms', '/privacy'])
+  })
+
+  it('긴급 접수 바: 앞머리와 나머지를 이어 읽으면 한 문장이고 해킹대응 신청 칸으로 간다', async () => {
+    const { site } = await loadAll()
+    const { label, title, text, cta } = site.emergencyBar
+    expect(label.length).toBeGreaterThan(0)
+    expect(`${title} ${text}`).toMatch(/^해킹이 의심되면 .+접수하세요\.$/)
+    expect(cta.href).toBe('/response#apply')
+    // 응답 시간 같은 확인되지 않은 수치를 적지 않는다.
+    expect(`${label} ${title} ${text} ${cta.label}`).not.toMatch(/\d/)
+  })
+
+  it('첫 화면 신청 칸: 문의 양식이 주인공이고 긴급 접수는 해킹대응 신청 칸으로 간다', async () => {
+    const { site } = await loadAll()
+    const { closing } = site.home
+    expect(closing.form.kind).toBe('inquiry')
+    expect(closing.direct.title.length).toBeGreaterThan(0)
+    expect(closing.emergency.href).toBe('/response#apply')
+    // 안내 문장은 양식이 바로 아래 있다는 것을 전제로 한다.
+    expect(closing.lead).toContain('적어 주시면')
+  })
+
+  it('해킹대응 요금 안내는 금액이 화면에 있든 없든 맞는 문장이다', async () => {
+    const { services, products } = await loadAll()
+    const response = services.find((service) => service.id === 'response') as Service
+    expect(response.offer.pricing.kind).toBe('products')
+    // 금액과 공급가·부가세 구분은 상품 줄이 직접 보여준다. 상품이 확인 전으로 돌아가 금액이 빠져도
+    // 틀린 말이 되지 않게, 안내 문장은 금액을 보여준다는 전제의 말을 쓰지 않는다.
+    expect(products.filter((product) => product.service === 'response')).toHaveLength(3)
+    expect(response.offer.pricing.note).not.toMatch(/표시합니다|공급가|부가세|요금표/)
   })
 
   it('사업자 정보는 전부 "확인 필요"다', async () => {
@@ -312,6 +352,23 @@ describe('스키마가 막는 것', () => {
     expect(docSchema.safeParse({ ...doc, body: '[눌러](https://example.com) [안](/cert#apply)' }).success).toBe(true)
     const nav = { ...site.nav, cta: { label: '신청', href: 'javascript:alert(1)' } }
     expect(siteSchema.safeParse({ ...site, nav }).success).toBe(false)
+  })
+
+  it('site 문서에 메뉴 항목을 따로 적는 것, 긴급 접수 바와 신청 칸의 빠진 칸', () => {
+    expect(siteSchema.safeParse(site).success).toBe(true)
+    const items = [{ label: '보안인증컨설팅', href: '/cert' }]
+    expect(siteSchema.safeParse({ ...site, nav: { ...site.nav, items } }).success).toBe(false)
+    expect(siteSchema.safeParse({ ...site, nav: { cta: site.nav.cta } }).success).toBe(false)
+    for (const key of ['label', 'title', 'text'] as const) {
+      const bar: Partial<Site['emergencyBar']> = { ...site.emergencyBar }
+      delete bar[key]
+      expect(siteSchema.safeParse({ ...site, emergencyBar: bar }).success, key).toBe(false)
+    }
+    const closing: Partial<Site['home']['closing']> = { ...site.home.closing }
+    delete closing.direct
+    expect(siteSchema.safeParse({ ...site, home: { ...site.home, closing } }).success).toBe(false)
+    const longTitle = { ...site.emergencyBar, title: '가'.repeat(21) }
+    expect(siteSchema.safeParse({ ...site, emergencyBar: longTitle }).success).toBe(false)
   })
 
   it('모르는 필드', () => {

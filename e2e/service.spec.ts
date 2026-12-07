@@ -34,6 +34,31 @@ async function open(page: Page, path: string) {
 
 const formOf = (page: Page, kind: string) => page.locator(`[data-form-kind="${kind}"]`)
 
+/**
+ * 지금부터 나가는 요청을 적는다. 화면에 보이는 링크를 미리 받는 요청은 따로 센다:
+ * 같은 사이트로 가는 GET이고, 화면 주소에 _rsc 하나만 붙으며, 본문이 없다(양식 값을 싣지 못한다).
+ */
+function watchRequests(page: Page) {
+  const origin = new URL(page.url()).origin
+  const all: { line: string; prefetch: boolean }[] = []
+  page.on('request', (request) => {
+    const url = new URL(request.url())
+    const prefetch =
+      request.method() === 'GET' &&
+      url.origin === origin &&
+      request.postData() === null &&
+      [...url.searchParams.keys()].join() === '_rsc' &&
+      /^[\w-]+$/.test(url.searchParams.get('_rsc') ?? '')
+    all.push({ line: `${request.method()} ${request.url()}`, prefetch })
+  })
+  return {
+    /** 링크 미리 받기가 아닌 요청. 양식을 내도 비어 있어야 한다. */
+    sent: () => all.filter((entry) => !entry.prefetch).map((entry) => entry.line),
+    /** 어떤 요청에도(미리 받기 포함) 이 글자가 실리지 않았는가 */
+    carries: (text: string) => all.some((entry) => decodeURIComponent(entry.line).includes(text)),
+  }
+}
+
 for (const service of SERVICES) {
   test(`/${service.id}: 열리고 콘솔 오류와 가로 넘침이 없고, 칸이 정해진 순서로 있다`, async ({ page }) => {
     const errors = watchErrors(page)
@@ -249,8 +274,7 @@ test('올바르게 채워 내면 미리보기 안내가 뜨고 밖으로 나가�
 
   // 화면이 잠잠해진 뒤부터 나가는 요청을 전부 적는다.
   await page.waitForLoadState('networkidle')
-  const requests: string[] = []
-  page.on('request', (request) => requests.push(`${request.method()} ${request.url()}`))
+  const requests = watchRequests(page)
 
   await root.getByRole('button', { name: '긴급 접수' }).click()
   const result = root.getByRole('status')
@@ -262,7 +286,8 @@ test('올바르게 채워 내면 미리보기 안내가 뜨고 밖으로 나가�
   await expect(root.locator('[aria-invalid="true"]')).toHaveCount(0)
 
   await page.waitForLoadState('networkidle')
-  expect(requests).toEqual([])
+  expect(requests.sent()).toEqual([])
+  for (const value of ['010-1234-5678', 'safe@example.com']) expect(requests.carries(value), value).toBe(false)
   // 주소가 바뀌지 않았다(양식이 페이지를 떠나며 값을 주소에 싣지 않았다).
   expect(new URL(page.url()).search).toBe('')
   expect(errors).toEqual([])
@@ -282,11 +307,11 @@ test('문의 양식도 올바르게 채우면 안내가 뜬다(체크 여럿, �
   await root.getByRole('checkbox', { name: '위 내용을 확인했고 동의합니다' }).check()
 
   await page.waitForLoadState('networkidle')
-  const requests: string[] = []
-  page.on('request', (request) => requests.push(`${request.method()} ${request.url()}`))
+  const requests = watchRequests(page)
   await root.getByRole('button', { name: '인력 요청' }).click()
   await expect(root.getByRole('status')).toContainText(PREVIEW_NOTICE)
-  expect(requests).toEqual([])
+  expect(requests.sent()).toEqual([])
+  for (const value of ['홍길동', 'hong@example.com', '쿠버네티스']) expect(requests.carries(value), value).toBe(false)
 })
 
 test('기술인력: 양식 둘 가운데 하나를 라디오로 고르고, 오가도 적은 내용이 남는다', async ({ page }) => {

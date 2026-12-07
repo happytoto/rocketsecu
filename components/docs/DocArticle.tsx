@@ -82,10 +82,7 @@ export function DocArticle({ doc, service = null }: { doc: Doc; service?: DocSer
         <Prose className={styles.body}>{body}</Prose>
         <footer className={styles.more}>
           {service ? (
-            // 서비스 화면이 생기기 전까지는 미리 받기를 끈다(없는 주소를 미리 받으면 콘솔에 404가 남는다).
-            <Button href={service.href} prefetch={false}>
-              {service.name} 서비스 보기
-            </Button>
+            <Button href={service.href}>{service.name} 서비스 보기</Button>
           ) : null}
           <Button href="/docs" variant="ghost">
             문서 목록

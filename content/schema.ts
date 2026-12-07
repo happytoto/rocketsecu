@@ -119,12 +119,23 @@ export const siteSchema = z.strictObject({
     tagline: line(60),
     description: paragraph(160),
   }),
+  /**
+   * 헤더 메뉴. 항목은 여기 적지 않는다: services 문서를 order 순서로 그대로 쓴다
+   * (서비스를 더하면 메뉴와 하단에 따라 나온다).
+   */
   nav: z.strictObject({
-    items: z.array(linkSchema).min(1).max(8),
+    /** 메뉴의 이름(화면 낭독기)이자 하단 서비스 묶음의 제목 */
+    label: line(20),
+    /** 신청 버튼. 서비스 화면에서는 같은 문구로 그 화면의 신청 칸에 간다. */
     cta: linkSchema,
   }),
   /** 공개 화면 위에 얇게 두는 해킹대응 긴급 접수 바 */
   emergencyBar: z.strictObject({
+    /** 바의 이름(화면 낭독기) */
+    label: line(30),
+    /** 좁은 화면에서도 보이는 앞머리. text와 이어 읽으면 한 문장이 된다. */
+    title: line(20),
+    /** 넓은 화면에서만 보이는 나머지 */
     text: line(60),
     cta: linkSchema,
   }),
@@ -167,12 +178,18 @@ export const siteSchema = z.strictObject({
       eyebrow: line(30),
       title: line(40),
       lead: paragraph(160),
+      /** 어느 서비스인지 모를 때 쓰는 일반 문의. 이 칸의 주인공이다. */
       form: formSchema,
+      /** 서비스를 이미 정한 방문자를 그 서비스의 신청 칸으로 보내는 짧은 목록의 제목 */
+      direct: z.strictObject({
+        title: line(40),
+      }),
       emergency: linkSchema,
     }),
   }),
   footer: z.strictObject({
     summary: paragraph(160),
+    /** 서비스 밖의 링크 묶음(문서, 약관). 서비스 묶음은 services 문서에서 만든다. */
     groups: z
       .array(
         z.strictObject({
@@ -184,7 +201,7 @@ export const siteSchema = z.strictObject({
     notes: z.array(line(120)).max(4),
     copyright: line(60),
   }),
-  /** 사업자 정보. 확인 전에는 전부 "확인 필요" */
+  /** 사업자 정보. 확인 전에는 "확인 필요"이고, 그런 칸은 화면에 내보이지 않는다. */
   business: businessSchema,
 })
 
