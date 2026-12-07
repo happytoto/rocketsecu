@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 // 헤더, 긴급 접수 바, 하단의 문구는 콘텐츠 원본에서 온다. 여기서도 원본을 읽어 화면과 맞춰 본다.
 const seed = (file: string) => JSON.parse(readFileSync(path.resolve('content/seed', file), 'utf8'))
@@ -139,6 +140,120 @@ test('붙어 있는 헤더는 불투명해서, 밑으로 지나가는 본문이 
   expect(state.backdrop).toBe('none')
   expect(state.opacity).toBe('1')
 })
+
+/** 메뉴 줄의 넘침 표시와 지금 메뉴의 자리를 읽는다. */
+const menuState = (page: Page) =>
+  page.evaluate(() => {
+    const nav = document.querySelector<HTMLElement>('header nav')!
+    const box = nav.getBoundingClientRect()
+    const current = nav.querySelector('[aria-current="page"]')?.getBoundingClientRect()
+    const style = getComputedStyle(nav)
+    const mask = style.maskImage && style.maskImage !== 'none' ? style.maskImage : style.webkitMaskImage
+    return {
+      start: nav.dataset.moreStart,
+      end: nav.dataset.moreEnd,
+      masked: Boolean(mask && mask !== 'none'),
+      overflows: nav.scrollWidth > nav.clientWidth,
+      scrollLeft: nav.scrollLeft,
+      // 지금 메뉴가 메뉴 줄 안에 온전히 들어와 있다(1px은 반올림).
+      currentInside: current ? current.left >= box.left - 1 && current.right <= box.right + 1 : null,
+      page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }
+  })
+
+/** 서비스 문서가 넷 더 생긴 것처럼 메뉴 항목을 붙인다. where가 start면 앞에, end면 뒤에 붙인다. */
+const addMenuItems = (page: Page, where: 'start' | 'end') =>
+  page.evaluate((side) => {
+    const list = document.querySelector('header nav ul')!
+    for (const name of ['모의훈련', '보안교육센터', '클라우드진단', '개인정보컨설팅']) {
+      const item = list.lastElementChild!.cloneNode(true) as HTMLElement
+      const link = item.querySelector('a')!
+      link.textContent = name
+      link.removeAttribute('aria-current')
+      if (side === 'start') list.prepend(item)
+      else list.append(item)
+    }
+  }, where)
+
+test('메뉴가 한 줄에 다 들어가면 끝을 흐리지 않는다', async ({ page }) => {
+  await page.goto('/cert')
+  await expect(page.locator('header nav')).toHaveAttribute('data-more-end', 'false')
+  const state = await menuState(page)
+  expect(state).toMatchObject({ start: 'false', end: 'false', masked: false, overflows: false, currentInside: true })
+})
+
+test('메뉴가 넘치면 가려진 쪽 끝을 흐려 더 있음을 알리고, 밀면 흐린 쪽이 바뀐다', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto('/cert')
+  const nav = page.locator('header nav')
+  await expect(nav).toHaveAttribute('data-more-end', 'false')
+  await addMenuItems(page, 'end')
+
+  // 처음 자리: 뒤쪽에 가려진 메뉴가 있다. 지금 메뉴(첫 항목)는 그대로 보인다.
+  await expect(nav).toHaveAttribute('data-more-end', 'true')
+  let state = await menuState(page)
+  expect(state).toMatchObject({ start: 'false', end: 'true', masked: true, overflows: true, currentInside: true, page: 0 })
+  expect(state.scrollLeft).toBe(0)
+
+  // 가운데로 밀면 양쪽이 흐리다.
+  await nav.evaluate((element) => element.scrollTo({ left: 60, behavior: 'instant' }))
+  await expect(nav).toHaveAttribute('data-more-start', 'true')
+  state = await menuState(page)
+  expect(state).toMatchObject({ start: 'true', end: 'true', masked: true })
+
+  // 끝까지 밀면 앞쪽만 흐리다.
+  await nav.evaluate((element) => element.scrollTo({ left: element.scrollWidth, behavior: 'instant' }))
+  await expect(nav).toHaveAttribute('data-more-end', 'false')
+  state = await menuState(page)
+  expect(state).toMatchObject({ start: 'true', end: 'false', masked: true, page: 0 })
+})
+
+test('메뉴가 넘쳐 지금 보는 서비스의 메뉴가 가려지면 보이는 자리로 옮긴다', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto('/talent')
+  const nav = page.locator('header nav')
+  await expect(nav).toHaveAttribute('data-more-end', 'false')
+  // 앞에 넷이 붙으면 지금 메뉴(끝 항목)는 메뉴 줄 밖으로 밀린다.
+  await addMenuItems(page, 'start')
+  await expect(nav).toHaveAttribute('data-more-start', 'true')
+  await expect.poll(async () => (await menuState(page)).currentInside).toBe(true)
+  const state = await menuState(page)
+  expect(state.scrollLeft).toBeGreaterThan(0)
+  expect(state.masked).toBe(true)
+  // 메뉴 줄만 움직였다. 화면은 맨 위 그대로고 옆으로 넘치지 않는다.
+  expect(state.page).toBe(0)
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
+
+for (const reduced of [false, true]) {
+  test(`아주 좁은 화면(280px)에서 메뉴로 화면을 옮기면 새 화면의 메뉴가 보이는 자리에 온다${reduced ? ' (움직임 줄이기)' : ''}`, async ({ page }) => {
+    if (reduced) await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 280, height: 700 })
+    await page.goto('/cert')
+    const nav = page.locator('header nav')
+    // 280px에서는 메뉴 넷도 한 줄에 다 들어가지 않는다.
+    await expect(nav).toHaveAttribute('data-more-end', 'true')
+    expect(await menuState(page)).toMatchObject({ start: 'false', overflows: true, currentInside: true })
+
+    // 가려진 끝 메뉴를 키보드로 연다.
+    const last = nav.getByRole('link').last()
+    const href = await last.getAttribute('href')
+    await last.focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(new RegExp(`${href}$`))
+    await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', href!)
+    await expect.poll(async () => (await menuState(page)).currentInside).toBe(true)
+    await expect(nav).toHaveAttribute('data-more-start', 'true')
+    expect((await menuState(page)).page).toBe(0)
+
+    // 첫 메뉴로 돌아가면 메뉴 줄도 처음 자리로 돌아온다.
+    await nav.getByRole('link').first().focus()
+    await page.keyboard.press('Enter')
+    await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', '/cert')
+    await expect.poll(async () => (await menuState(page)).currentInside).toBe(true)
+    await expect(nav).toHaveAttribute('data-more-end', 'true')
+  })
+}
 
 test('메뉴가 늘어 한 줄에 안 들어가도 화면은 넘치지 않고 신청 버튼이 제자리에 있다', async ({ page }) => {
   await page.goto('/cert')

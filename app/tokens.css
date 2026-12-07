@@ -31,7 +31,9 @@
   --light-line: linear-gradient(90deg, var(--blue), transparent 36%, transparent 64%, var(--magenta));
 
   /* 글꼴 */
-  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Segoe UI", sans-serif;
+  /* Pretendard 조각에 없는 글자(완성형 밖의 드문 음절, 한자)는 뒤의 시스템 글꼴로 나온다 */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
   --font-label: "Space Grotesk", "Pretendard Variable", sans-serif;
 
   /* 글자 크기 */

@@ -1,12 +1,11 @@
 /*
  * 마지막 신청 칸.
- * 좁은 화면: 제목 옆에 조립된 로켓을 작게 세우고, 안내, 양식, 서비스 목록 순서로 쌓는다.
+ * 좁은 화면: 제목과 안내 옆에 조립된 로켓을 작게 세우고, 양식, 서비스 목록 순서로 쌓는다.
  * 넓은 화면: 왼쪽에 제목과 양식, 오른쪽에 로켓과 서비스 목록. 긴 양식을 쓰는 동안 오른쪽이 따라온다.
  */
 
 .section {
   position: relative;
-  /* 좁은 화면은 제목 옆 로켓이 제목보다 키가 커서 위가 비어 보인다. 위 여백을 줄인다 */
   padding-block: clamp(40px, 7vw, 96px) var(--space-section);
 }
 
@@ -22,14 +21,18 @@
 .grid.grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 96px;
+  /*
+   * 로켓(높이 192px)은 제목과 안내 두 줄에 걸쳐 선다. 제목을 로켓 아래 끝에 맞추면
+   * 제목 위로 110px쯤이 비어서(헤더에서 제목까지 181px), 위에서부터 채운다.
+   */
   grid-template-areas:
     'head figure'
-    'lead lead'
+    'lead figure'
     'form form'
     'direct direct';
   column-gap: 16px;
-  row-gap: 28px;
-  align-items: end;
+  row-gap: 18px;
+  align-items: start;
 }
 
 .head {
@@ -46,6 +49,7 @@
 .form {
   grid-area: form;
   min-width: 0;
+  margin-top: 10px;
 }
 
 /* 좁은 화면에서는 묶음을 풀어 로켓과 목록을 따로 놓는다 */
@@ -84,7 +88,7 @@
   gap: 20px;
   min-width: 0;
   /* 양식과 붙어 보이지 않게 한 번 더 띄운다 */
-  margin-top: 12px;
+  margin-top: 22px;
 }
 
 .directTitle {

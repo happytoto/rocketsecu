@@ -63,10 +63,32 @@
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  /* 초점이 간 메뉴는 흐려지는 끝자리 안쪽까지 들어온다 */
+  scroll-padding-inline: 28px;
 }
 
 .nav::-webkit-scrollbar {
   display: none;
+}
+
+/*
+ * 가려진 항목이 있는 쪽 끝을 28px에 걸쳐 흐린다(잘린 글자만으로는 더 있다는 것을 알기 어렵다).
+ * 어느 쪽이 가려졌는지는 SiteHeader가 data-more-start, data-more-end로 적는다.
+ * 마스크는 불투명도만 쓴다. 색 값은 토큰을 빌려 적었을 뿐 화면에 나오지 않는다.
+ */
+.nav[data-more-end='true'] {
+  -webkit-mask-image: linear-gradient(to right, var(--bg) calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, var(--bg) calc(100% - 28px), transparent);
+}
+
+.nav[data-more-start='true'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, var(--bg) 28px);
+  mask-image: linear-gradient(to right, transparent, var(--bg) 28px);
+}
+
+.nav[data-more-start='true'][data-more-end='true'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, var(--bg) 28px, var(--bg) calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, transparent, var(--bg) 28px, var(--bg) calc(100% - 28px), transparent);
 }
 
 .list {

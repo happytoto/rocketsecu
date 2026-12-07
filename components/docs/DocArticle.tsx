@@ -44,11 +44,12 @@ function DraftNote({ doc }: { doc: Doc }) {
   const legal = doc.category === 'legal'
   return (
     <Panel role="note" className={styles.draft}>
-      <p className={styles.draftTitle}>확정 전 초안입니다</p>
+      {/* 확정 전이라는 사실은 여기서 한 번만 알린다. 본문은 정하지 못한 자리마다 같은 표기를 쓴다. */}
+      <p className={styles.draftTitle}>{legal ? '시행 전 문서입니다' : '확인 중인 문서입니다'}</p>
       <p className={styles.draftBody}>
         {legal
-          ? '아직 시행하지 않은 문서입니다. 정하지 못한 조항은 본문에 표시해 두었습니다. 확정하면 시행일을 적고 버전을 올려 이 주소에 올립니다.'
-          : '내용을 확인하고 있는 문서입니다. 확정하면 고친 날을 바꿔 이 주소에 올립니다.'}
+          ? '정하지 못한 항목은 본문의 그 자리에 적어 두었습니다. 접수와 결제를 받기 전에 확정하고, 시행일과 버전을 붙여 이 주소에 올립니다.'
+          : '확정하면 고친 날을 바꿔 이 주소에 올립니다.'}
       </p>
     </Panel>
   )

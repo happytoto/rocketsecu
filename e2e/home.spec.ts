@@ -91,12 +91,12 @@ test('첫 화면이 열리고 콘솔 오류와 가로 넘침이 없다', async (
   expect(errors).toEqual([])
 })
 
-test('글꼴 두 벌을 저장소 파일로 싣는다', async ({ page }) => {
+test('글꼴은 저장소 파일로 싣고, 첫 화면은 Pretendard의 첫 조각만 받는다', async ({ page }) => {
   const fontRequests: string[] = []
   page.on('response', (response) => {
     const url = new URL(response.url())
     if (url.pathname.startsWith('/fonts/')) {
-      fontRequests.push(`${response.status()} ${url.pathname}`)
+      fontRequests.push(`${response.status()} ${url.pathname.replace(/\.[0-9a-f]{10}\./, '.')}`)
       expect(response.headers()['cache-control']).toBe('public, max-age=2592000')
     }
   })
@@ -111,10 +111,8 @@ test('글꼴 두 벌을 저장소 파일로 싣는다', async ({ page }) => {
 
   expect(loaded).toContain('Pretendard Variable')
   expect(loaded).toContain('Space Grotesk')
-  expect(fontRequests.sort()).toEqual([
-    '200 /fonts/PretendardVariable.woff2',
-    '200 /fonts/SpaceGroteskVariable.woff2',
-  ])
+  // 나머지 한글 조각(pretendard-ks)은 첫 조각에 없는 글자가 나올 때만 받는다.
+  expect(fontRequests.sort()).toEqual(['200 /fonts/SpaceGroteskVariable.woff2', '200 /fonts/pretendard-core.woff2'])
 })
 
 test('분해가 끝나면 서비스 넷이 이름과 함께 보이고, 각 서비스 화면으로 간다', async ({ page }) => {

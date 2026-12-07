@@ -230,7 +230,9 @@ test('약관과 처리방침: 버전, 시행일, 고친 날을 보이고 확정 
     await expect(header).toContainText('확정한 뒤 알립니다')
     await expect(header).toContainText('고친 날')
     await expect(header.locator('time')).toHaveText('2026년 12월 7일')
-    await expect(header.getByRole('note')).toContainText('확정 전 초안입니다')
+    await expect(header.getByRole('note')).toContainText('시행 전 문서입니다')
+    // 확정 전이라는 안내는 한 번만 한다. 본문에 내부 사정을 적은 문장이 없다.
+    await expect(page.getByRole('article')).not.toContainText(/초안입니다|통합 사이트용/)
     // 확인 전 자리 표시를 제목 칸에 그대로 내보이지 않는다.
     await expect(header).not.toContainText(UNVERIFIED)
     // 약관 화면에는 긴급 접수 바를 두지 않는다.

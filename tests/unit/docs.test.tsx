@@ -166,7 +166,10 @@ describe('문서 한 편', () => {
     expect(headText).toContain('시행일 확정한 뒤 알립니다')
     expect(headText).toContain(`고친 날 ${formatDate(doc.updatedAt)}`)
     expect(head).toContain('role="note"')
-    expect(headText).toContain('확정 전 초안입니다')
+    // 확정 전이라는 사실은 제목 칸에서 한 번만 알린다.
+    expect(headText).toContain('시행 전 문서입니다')
+    expect(text(html).split('시행 전 문서입니다').length).toBe(2)
+    expect(text(html)).not.toMatch(/초안입니다|통합 사이트용/)
     // 확인 전 자리 표시와 관리자용 메모는 제목 칸에 나오지 않는다.
     expect(headText).not.toContain(UNVERIFIED)
     for (const memo of doc.pending ?? []) expect(html).not.toContain(memo)

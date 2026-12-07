@@ -1,0 +1,36 @@
+{
+  "source": {
+    "file": "legacy/landing/assets/fonts/PretendardVariable.woff2",
+    "sha256": "9599f12fd42fc0bce1cd50b47a0c022e108d7aa64dd0d1bb0ed44f3282d900b4",
+    "bytes": 2057688,
+    "chars": 14336
+  },
+  "wght": [
+    400,
+    900
+  ],
+  "features": [
+    "calt",
+    "ccmp",
+    "kern",
+    "liga",
+    "locl",
+    "mark",
+    "mkmk",
+    "rlig",
+    "tnum",
+    "case"
+  ],
+  "pieces": {
+    "core": {
+      "file": "pretendard-core.8078c6d8d0.woff2",
+      "bytes": 89704,
+      "chars": 684
+    },
+    "ks": {
+      "file": "pretendard-ks.9de143984b.woff2",
+      "bytes": 276456,
+      "chars": 2292
+    }
+  }
+}
