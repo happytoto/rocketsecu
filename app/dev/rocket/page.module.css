@@ -1,0 +1,112 @@
+/* 견본 화면. 색은 globals.css의 변수만 쓴다. */
+
+.hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--ink-dim);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.stillNote {
+  display: none;
+  padding: 16px 20px;
+  color: var(--ink-dim);
+  font-size: 15px;
+}
+
+/* 좌표는 마지막 프레임 기준이라 끝에 가까워질 때만 보인다. 진행도 값이 없으면(정지 그림) 그대로 보인다. */
+.mark {
+  opacity: clamp(0, calc((var(--rocket-progress, 1) - 0.9) * 20), 1);
+}
+
+.box {
+  position: absolute;
+  border: 1px dashed var(--ink-dim);
+}
+
+.dot {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.tag {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.notes {
+  display: grid;
+  gap: 20px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 56px 20px 96px;
+}
+
+.title {
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  color: var(--ink-dim);
+  font-size: 16px;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table caption {
+  padding-bottom: 8px;
+  color: var(--ink-dim);
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ink-dim);
+  text-align: left;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud {
+    display: none;
+  }
+
+  .stillNote {
+    display: block;
+  }
+}

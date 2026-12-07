@@ -1,0 +1,232 @@
+/*
+ * 로켓 시퀀스의 배치.
+ *
+ * 구조
+ *   root > track > stage > [viewAssembled] [overlay] [view: frame(그림) / canvas / frame(가장자리) / frame(표시)]
+ *
+ * 프레임이 놓이는 자리(.frame)는 CSS만으로 정한다. 스크립트는 그 자리를 읽어 캔버스에 그린다.
+ *   - 기본은 영역을 꽉 채운다(cover).
+ *   - 다만 안전 영역(분해도 전체)이 잘리면 안 된다. 잘릴 것 같으면 그만큼 줄이고, 남는 가장자리는 바탕색으로 흐린다.
+ * 안전 영역 값(--rk-*)은 RocketSequence가 content/rocket-map.ts에서 읽어 인라인 스타일로 넣는다.
+ */
+
+.root {
+  /* 바깥에서 바꿀 수 있는 값 */
+  --rocket-stage-height: 100svh;
+  --rocket-stage-top: 0px;
+
+  /* 가장자리를 바탕색으로 흐리는 그라데이션. 프레임 높이(폭)의 5%. */
+  --rk-fade-y: linear-gradient(
+    to bottom,
+    var(--bg) 0%,
+    color-mix(in srgb, var(--bg) 70%, transparent) 1.5%,
+    color-mix(in srgb, var(--bg) 30%, transparent) 3.2%,
+    transparent 5%,
+    transparent 95%,
+    color-mix(in srgb, var(--bg) 30%, transparent) 96.8%,
+    color-mix(in srgb, var(--bg) 70%, transparent) 98.5%,
+    var(--bg) 100%
+  );
+  --rk-fade-x: linear-gradient(
+    to right,
+    var(--bg) 0%,
+    color-mix(in srgb, var(--bg) 70%, transparent) 1.5%,
+    color-mix(in srgb, var(--bg) 30%, transparent) 3.2%,
+    transparent 5%,
+    transparent 95%,
+    color-mix(in srgb, var(--bg) 30%, transparent) 96.8%,
+    color-mix(in srgb, var(--bg) 70%, transparent) 98.5%,
+    var(--bg) 100%
+  );
+
+  position: relative;
+  background: var(--bg);
+}
+
+/* 스크롤 구간. 칸 높이의 (1 + 배수)만큼 길다. 칸이 붙어 있는 동안 진행도가 0에서 1로 간다. */
+.track {
+  height: calc(var(--rocket-stage-height) * (1 + var(--rocket-scroll-screens, 3)));
+}
+
+/* 화면에 붙는 칸. 스크롤을 막지 않도록 넘치는 부분은 clip으로만 자른다. */
+.stage {
+  position: sticky;
+  top: var(--rocket-stage-top);
+  height: var(--rocket-stage-height);
+  overflow: clip;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: clip;
+}
+
+/* 조립된 정지 그림은 움직임 줄이기 설정에서만 쓴다. */
+.viewAssembled {
+  display: none;
+}
+
+/*
+ * 전체 프레임(16:9)이 놓이는 자리.
+ * --rk-frame-w, --rk-frame-h는 프레임 픽셀 크기, --rk-safe-*는 안전 영역(프레임에 대한 비율)이다.
+ */
+.frame {
+  --rk-aspect: calc(var(--rk-frame-w) / var(--rk-frame-h));
+  --rk-w: min(
+    max(100cqw, 100cqh * var(--rk-aspect)),
+    100cqw / (var(--rk-safe-x1) - var(--rk-safe-x0)),
+    100cqh * var(--rk-aspect) / (var(--rk-safe-y1) - var(--rk-safe-y0))
+  );
+  --rk-h: calc(var(--rk-w) / var(--rk-aspect));
+
+  position: absolute;
+  width: var(--rk-w);
+  height: var(--rk-h);
+  /* 가운데에 두되, 안전 영역이 밖으로 나가면 그만큼 민다. */
+  left: clamp(
+    calc(var(--rk-w) * var(--rk-safe-x0) * -1),
+    calc((100cqw - var(--rk-w)) / 2),
+    calc(100cqw - var(--rk-w) * var(--rk-safe-x1))
+  );
+  top: clamp(
+    calc(var(--rk-h) * var(--rk-safe-y0) * -1),
+    calc((100cqh - var(--rk-h)) / 2),
+    calc(100cqh - var(--rk-h) * var(--rk-safe-y1))
+  );
+}
+
+.image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 캔버스가 첫 프레임을 그리면 아래에 깔린 첫 그림은 숨긴다. */
+.root[data-drawn='true'] .poster {
+  visibility: hidden;
+}
+
+.exploded {
+  display: none;
+}
+
+.fade,
+.markers {
+  pointer-events: none;
+}
+
+/* 표시의 기준점. 크기가 없고, 안에 넣은 것을 이 점에서부터 배치한다. */
+.marker {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: auto;
+}
+
+/* 화면에 고정되는 층. 층 자체는 누를 수 없고, 안에 든 링크와 버튼만 누를 수 있다. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.overlay :is(a, button, input, select, textarea, summary, label, [tabindex]) {
+  pointer-events: auto;
+}
+
+/*
+ * 세로로 긴 화면: 휴대폰용 프레임은 전체 프레임의 가운데(안전 영역의 가로 범위)만 담고 있다.
+ * 아래 비율 3/4은 휴대폰용 자르기 범위(810x1080)의 비율이다.
+ */
+@media (max-aspect-ratio: 3 / 4) {
+  .image {
+    left: calc(100% * var(--rk-safe-x0));
+    width: calc(100% * (var(--rk-safe-x1) - var(--rk-safe-x0)));
+  }
+}
+
+/* 영역이 3:4보다 좁으면 프레임을 폭에 맞추므로 위아래가 남는다. 위아래 가장자리를 흐린다. */
+@container (max-aspect-ratio: 3 / 4) {
+  .fade {
+    background-image: var(--rk-fade-y);
+  }
+}
+
+/* 영역이 16:8.19(안전 영역 세로 91%)보다 넓으면 높이에 맞추므로 좌우가 남는다. 좌우 가장자리를 흐린다. */
+@container (min-aspect-ratio: 16 / 8.19) {
+  .fade {
+    background-image: var(--rk-fade-x);
+  }
+}
+
+/*
+ * 움직임 줄이기: 스크롤 구간을 없애고 정지 그림 두 장(조립, 분해)을 차례로 놓는다.
+ * 캔버스와 프레임 미리 받기는 쓰지 않는다(스크립트도 같은 조건으로 끈다).
+ */
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    height: auto;
+  }
+
+  .stage {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+
+  .view {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 100svh;
+  }
+
+  .viewAssembled {
+    display: block;
+  }
+
+  .poster,
+  .canvas {
+    display: none;
+  }
+
+  .exploded {
+    display: block;
+  }
+
+  .overlay {
+    position: static;
+    pointer-events: auto;
+  }
+
+  .fade {
+    background-image: var(--rk-fade-y);
+  }
+
+  @container (min-aspect-ratio: 16 / 8.19) {
+    .fade {
+      background-image: var(--rk-fade-y), var(--rk-fade-x);
+    }
+  }
+
+  @media (max-aspect-ratio: 3 / 4) {
+    .view {
+      aspect-ratio: 3 / 4;
+    }
+  }
+}
