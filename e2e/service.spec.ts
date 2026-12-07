@@ -422,11 +422,15 @@ test.describe('신고 기한 계산기', () => {
   })
 })
 
-test('해킹대응: 상품은 확인 전이라 금액 없이 견적 안내로 보여준다', async ({ page }) => {
+test('해킹대응: 확정된 세 상품의 금액을 부가세 포함으로 보여준다', async ({ page }) => {
   await open(page, '/response')
   const products = page.locator('[data-product]')
   await expect(products).toHaveCount(3)
-  await expect(page.locator('[data-price="quote"]')).toHaveCount(3)
-  await expect(page.locator('[data-price="amount"]')).toHaveCount(0)
-  await expect(page.locator('main')).not.toContainText(/[0-9,]+원/)
+  await expect(page.locator('[data-price="amount"]')).toHaveCount(3)
+  await expect(page.locator('[data-price="quote"]')).toHaveCount(0)
+  const main = page.locator('main')
+  await expect(main).toContainText('2,178,000원')
+  await expect(main).toContainText('6,600,000원')
+  await expect(main).toContainText('79,200,000원')
+  await expect(main).toContainText('부가세 포함')
 })

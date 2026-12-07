@@ -9,7 +9,6 @@ import {
   UNVERIFIED,
   collections,
   docSchema,
-  isUnverified,
   priceTotal,
   productSchema,
   serviceSchema,
@@ -256,11 +255,12 @@ describe('SPEC이 정한 내용', () => {
       product.verified,
     ])
     expect(rows).toEqual([
-      ['response-triage', 'once', 990_000, 99_000, 1_089_000, false],
-      ['response-monthly', 'month', 3_000_000, 300_000, 3_300_000, false],
-      ['response-annual', 'year', 36_000_000, 3_600_000, 39_600_000, false],
+      ['response-triage', 'once', 1_980_000, 198_000, 2_178_000, true],
+      ['response-monthly', 'month', 6_000_000, 600_000, 6_600_000, true],
+      ['response-annual', 'year', 72_000_000, 7_200_000, 79_200_000, true],
     ])
-    expect(products.every((product) => product.memo !== undefined && isUnverified(product.memo))).toBe(true)
+    // 금액은 사용자가 확정했다. 메모에는 확정 날짜와 근거를 남긴다.
+    expect(products.every((product) => product.memo !== undefined && product.memo.includes('확정'))).toBe(true)
   })
 
   it('견적형 서비스(인증컨설팅, 취약점점검, 기술인력)에는 금액이 없다', async () => {

@@ -12,6 +12,7 @@ const response = (await getContent('services', 'response'))!
 const cert = (await getContent('services', 'cert'))!
 
 const verified = (product: Product): Product => ({ ...product, verified: true })
+const unverified = (product: Product): Product => ({ ...product, verified: false })
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
 const render = (offer: Service['offer'], products: Product[]) =>
   renderToStaticMarkup(<Offer offer={offer} products={products} cta={response.motion.cta} />)
@@ -20,17 +21,16 @@ describe('요금 표시 규칙', () => {
   it('확정된 상품은 부가세를 포함한 금액과 공급가, 세액, 주기를 낸다', () => {
     expect(priceView(verified(triage))).toEqual({
       kind: 'amount',
-      total: 1089000,
-      supply: 990000,
-      tax: 99000,
+      total: 2178000,
+      supply: 1980000,
+      tax: 198000,
       cycle: 'once',
     })
-    expect(priceView(verified(monthly))).toMatchObject({ total: 3300000, cycle: 'month' })
+    expect(priceView(verified(monthly))).toMatchObject({ total: 6600000, cycle: 'month' })
   })
 
   it('확인 전인 상품은 금액을 내지 않는다', () => {
-    expect(triage.verified).toBe(false)
-    expect(priceView(triage)).toEqual({ kind: 'quote' })
+    expect(priceView(unverified(triage))).toEqual({ kind: 'quote' })
   })
 
   it('문구에 "확인 필요"가 남아 있으면 verified여도 금액을 내지 않는다', () => {
@@ -60,32 +60,43 @@ describe('받는 것과 요금 칸', () => {
   it('확정 금액: 부가세 포함 금액과 공급가·부가세를 나누어 적는다', () => {
     const html = render(response.offer, [verified(triage), verified(monthly)])
     const body = text(html)
-    expect(body).toContain('1,089,000원 1회 · 부가세 포함')
-    expect(body).toContain('공급가 990,000원 + 부가세 99,000원')
-    expect(body).toContain('3,300,000원 매월 · 부가세 포함')
-    expect(body).toContain('공급가 3,000,000원 + 부가세 300,000원')
+    expect(body).toContain('2,178,000원 1회 · 부가세 포함')
+    expect(body).toContain('공급가 1,980,000원 + 부가세 198,000원')
+    expect(body).toContain('6,600,000원 매월 · 부가세 포함')
+    expect(body).toContain('공급가 6,000,000원 + 부가세 600,000원')
     expect(html.match(/data-price="amount"/g)).toHaveLength(2)
     expect(html).not.toContain('data-price="quote"')
   })
 
   it('미확정 금액: 금액을 내보이지 않고 견적 안내로 바꾼다', () => {
-    const html = render(response.offer, [triage, verified(monthly)])
+    const html = render(response.offer, [unverified(triage), verified(monthly)])
     const body = text(html)
     expect(html.match(/data-price="quote"/g)).toHaveLength(1)
     expect(html.match(/data-price="amount"/g)).toHaveLength(1)
     expect(body).toContain('초동 대응 패스')
-    expect(body).not.toContain('990,000')
-    expect(body).not.toContain('1,089,000')
-    expect(body).toContain('3,300,000원')
+    expect(body).not.toContain('1,980,000')
+    expect(body).not.toContain('2,178,000')
+    expect(body).toContain('6,600,000원')
     // 상품 이름, 포함 내용은 그대로 보여준다.
     for (const item of triage.includes) expect(body).toContain(item)
   })
 
-  it('시드 그대로(셋 다 확인 전)면 화면에 금액이 하나도 없다', async () => {
-    const products = [triage, monthly, (await getContent('products', 'response-annual'))!]
+  it('셋 다 확인 전이면 화면에 금액이 하나도 없다', async () => {
+    const products = [triage, monthly, (await getContent('products', 'response-annual'))!].map(unverified)
     const html = render(response.offer, products)
     expect(html.match(/data-price="quote"/g)).toHaveLength(3)
     expect(text(html)).not.toMatch(/\d원/)
+    expect(html).not.toContain(UNVERIFIED)
+  })
+
+  it('시드 그대로(셋 다 확정)면 세 상품의 금액이 모두 나온다', async () => {
+    const products = [triage, monthly, (await getContent('products', 'response-annual'))!]
+    const html = render(response.offer, products)
+    const body = text(html)
+    expect(html.match(/data-price="amount"/g)).toHaveLength(3)
+    expect(body).toContain('2,178,000원')
+    expect(body).toContain('6,600,000원')
+    expect(body).toContain('79,200,000원')
     expect(html).not.toContain(UNVERIFIED)
   })
 
