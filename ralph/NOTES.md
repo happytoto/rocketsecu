@@ -46,3 +46,12 @@
 - 확인되지 않은 값은 상수 `UNVERIFIED`("확인 필요")이고 `isUnverified()`로 판별한다. 화면은 이 값을 그대로 내보이지 않고 칸을 숨기거나 "견적 안내"로 바꾼다.
 - 마크다운 파서 의존성은 아직 없다. 시드 본문은 `##`, `###`, 문단, `-` 목록, 링크만 쓴다.
 - `ralph/`는 타입 검사와 린트 대상에서 뺐다(검증용 파일이 들어 있다).
+
+## 디자인 토큰과 공통 틀 (S1-2)
+자세한 내용은 `ralph/notes/S1-2.md`. 화면을 만드는 항목은 그 파일을 먼저 읽는다.
+- 토큰은 `app/tokens.css`. 색은 토큰만 쓴다. `tests/unit/tokens.test.ts`가 토큰 밖 색을 막는다(검사 폴더는 `STYLED_DIRS`, 새 폴더를 만들면 여기에 더한다).
+- 공통 틀은 `components/layout/`, 기본 부품은 `components/ui/`(`Button`, `Panel`(기본, core, veil), `SectionTitle`, `Label`, `Container`). 새 부품을 만들기 전에 `/dev/ui` 견본을 본다.
+- 파란 버튼 위 글자는 `--bg`를 쓴다(`--ink`는 대비 미달).
+- 메뉴와 긴급 바 문구는 아직 `components/layout/nav.ts` 상수다. `site` 콘텐츠로 바꿀 때 `SiteChrome`이 클라이언트 컴포넌트라 서버에서 읽어 props로 내린다.
+- 아직 없는 주소로 가는 링크는 `prefetch={false}`다. 주소가 생기면 지운다.
+- `e2e/chrome.spec.ts`는 `/`의 링크·버튼 크기(44px)와 Tab 순서를 본다. 첫 화면이나 헤더를 바꾸면 같이 고친다.
