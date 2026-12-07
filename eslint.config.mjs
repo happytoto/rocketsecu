@@ -10,6 +10,7 @@ export default defineConfig([
     'out/**',
     'next-env.d.ts',
     'legacy/**',
+    'ralph/**',
     'shots/**',
     'test-results/**',
     'playwright-report/**',
