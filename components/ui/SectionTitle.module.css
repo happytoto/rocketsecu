@@ -1,0 +1,19 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, var(--text-max));
+  gap: 14px;
+}
+
+.title {
+  font-size: var(--title-2);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.lead {
+  margin-top: 4px;
+  font-size: var(--text-lead);
+  color: var(--ink-dim);
+}

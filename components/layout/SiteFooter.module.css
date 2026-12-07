@@ -1,0 +1,109 @@
+.footer {
+  color: var(--ink-dim);
+  font-size: var(--text-sm);
+}
+
+/* 영상의 조명처럼 왼쪽은 파랑, 오른쪽은 자홍으로 빛나는 선 */
+.footer::before {
+  content: '';
+  display: block;
+  height: 1px;
+  background: var(--light-line);
+}
+
+.inner {
+  width: min(100%, var(--page-max));
+  margin-inline: auto;
+  padding: 48px var(--gutter) 40px;
+  display: grid;
+  gap: 40px;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 24px;
+}
+
+.about {
+  grid-column: 1 / -1;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  max-width: 24em;
+}
+
+.brand {
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.heading {
+  margin: 0;
+}
+
+.list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--blue);
+  text-underline-offset: 5px;
+}
+
+.business {
+  padding-top: 28px;
+  border-top: 1px solid var(--panel-edge);
+}
+
+.facts {
+  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+}
+
+.fact dt {
+  font-size: var(--text-label);
+}
+
+.fact dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+}
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  font-size: var(--text-label);
+}
+
+@media (min-width: 768px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: clamp(48px, 9vw, 128px);
+  }
+
+  .about {
+    grid-column: auto;
+  }
+
+  .facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,68 @@
+/*
+ * 디자인 토큰 (ralph/SPEC.md 3절).
+ * 색은 이 파일에서만 정한다. 다른 CSS는 var(--이름)만 쓴다.
+ * 기준 색 아홉 개는 명세의 값 그대로이고, 그 아래 값은 기준 색을 섞어 만든 것이다.
+ */
+:root {
+  /* 기준 색 */
+  --bg: #050505; /* 바탕. 로켓 영상의 배경과 이어진다 */
+  --panel: rgba(255, 255, 255, 0.045); /* 카드, 패널 바탕 */
+  --panel-edge: rgba(255, 255, 255, 0.12); /* 패널 테두리, 구분선 */
+  --ink: #eceef6; /* 본문 글자 */
+  --ink-dim: #9aa0b4; /* 보조 글자 */
+  --blue: #4d7cff; /* 링크, 버튼, 강조. UI 강조색은 이것 하나 */
+  --magenta: #b43bd0; /* 조명색. 빛기둥, 광선, 배경 그라데이션에만 */
+  --core: #bfe3ff; /* 코어 발광색. 공통 기능 표시에만 */
+  --alert: #ef4444; /* 해킹대응 긴급 접수에만 */
+
+  /* 기준 색에서 만든 값 */
+  --bg-veil: color-mix(in srgb, var(--bg) 82%, transparent); /* 붙어 다니는 헤더 바탕 */
+  --blue-strong: color-mix(in srgb, var(--blue) 80%, var(--ink)); /* 버튼, 링크에 올렸을 때 */
+  --blue-wash: color-mix(in srgb, var(--blue) 32%, transparent); /* 글자 선택 영역 */
+  --core-edge: color-mix(in srgb, var(--core) 42%, transparent);
+  --core-wash: color-mix(in srgb, var(--core) 7%, transparent);
+  --alert-strong: color-mix(in srgb, var(--alert) 80%, var(--ink));
+  --alert-wash: color-mix(in srgb, var(--alert) 16%, var(--bg)); /* 긴급 접수 바 바탕 */
+  --alert-edge: color-mix(in srgb, var(--alert) 50%, transparent);
+  /* 영상의 조명 방향을 따른다: 왼쪽 파랑, 오른쪽 자홍 */
+  --light-line: linear-gradient(90deg, var(--blue), transparent 36%, transparent 64%, var(--magenta));
+
+  /* 글꼴 */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, "Segoe UI", sans-serif;
+  --font-label: "Space Grotesk", "Pretendard Variable", sans-serif;
+
+  /* 글자 크기 */
+  --text-label: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lead: clamp(1.0625rem, 1.6vw, 1.25rem);
+  --title-3: 1.375rem;
+  --title-2: clamp(1.75rem, 3.4vw, 2.75rem);
+  --title-1: clamp(2.75rem, 9vw, 6.5rem);
+
+  /* 폭과 간격 */
+  --page-max: 1200px; /* 화면 틀의 최대 폭. 좌우 여백을 포함한다 */
+  --text-max: 42rem; /* 본문 한 줄의 최대 폭 */
+  --gutter: 20px; /* 화면 좌우 여백 */
+  --space-section: clamp(72px, 11vw, 144px); /* 칸과 칸 사이 */
+  --panel-pad: clamp(20px, 2.6vw, 32px);
+  --radius-panel: 14px;
+  --radius-pill: 999px;
+  --tap-min: 44px; /* 누르는 대상의 최소 크기 */
+
+  /* 공통 틀의 높이. 휴대폰에서는 로고 줄이 스크롤로 올라가고 메뉴 줄만 붙어 남는다 */
+  --bar-h: 44px; /* 긴급 접수 바 */
+  --header-brand-h: 48px;
+  --header-nav-h: 52px;
+  --sticky-h: var(--header-nav-h); /* 화면 위에 붙어 남는 높이 */
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 40px;
+    --header-nav-h: 64px; /* PC는 로고, 메뉴, 신청이 한 줄 */
+    --header-brand-h: 0px;
+  }
+}

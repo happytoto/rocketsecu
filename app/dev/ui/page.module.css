@@ -1,0 +1,161 @@
+.main {
+  display: grid;
+  gap: var(--space-section);
+  padding-block: clamp(48px, 7vw, 96px) var(--space-section);
+}
+
+.main section > * + * {
+  margin-top: 32px;
+}
+
+.subhead {
+  font-size: var(--title-3);
+  font-weight: 700;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 28px 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.swatch {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.chip,
+.light,
+.line {
+  height: 64px;
+  margin-bottom: 8px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 8px;
+}
+
+/* 자홍은 면으로 칠하지 않고 빛으로만 쓴다 */
+.light {
+  background: radial-gradient(120% 140% at 100% 50%, var(--magenta), transparent 70%);
+}
+
+.line {
+  background: var(--light-line) center / 100% 1px no-repeat;
+}
+
+.value {
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  color: var(--ink);
+}
+
+.use {
+  font-size: var(--text-label);
+  color: var(--ink-dim);
+}
+
+.types {
+  display: grid;
+  gap: 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.type {
+  display: grid;
+  gap: 6px;
+}
+
+.type--title-1 {
+  font-size: var(--title-1);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.type--title-2 {
+  font-size: var(--title-2);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.type--title-3 {
+  font-size: var(--title-3);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.type--text-lead {
+  font-size: var(--text-lead);
+  color: var(--ink-dim);
+}
+
+.type--text-base {
+  font-size: var(--text-base);
+}
+
+.type--text-sm {
+  font-size: var(--text-sm);
+}
+
+.type--text-label {
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+
+.rows {
+  display: grid;
+  gap: 20px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.panelTitle {
+  margin-top: 6px;
+  font-size: var(--title-3);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.panelText {
+  margin-top: 8px;
+  color: var(--ink-dim);
+}
+
+/* 영상의 빛기둥을 흉내 낸 바탕. 패널이 밝은 곳 위에서도 읽히는지 본다 */
+.overLight {
+  display: grid;
+  padding: 20px;
+  border-radius: var(--radius-panel);
+  background:
+    linear-gradient(90deg, var(--blue), transparent 45%),
+    linear-gradient(270deg, var(--magenta), transparent 45%);
+}
+
+.measure {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border-inline: 1px solid var(--blue);
+  background: var(--panel);
+}
+
+.barSample {
+  border-top: 1px solid var(--panel-edge);
+}

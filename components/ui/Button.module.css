@@ -1,0 +1,80 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease),
+    color 0.18s var(--ease);
+}
+
+.sm {
+  padding: 0 16px;
+  font-size: var(--text-sm);
+}
+
+.md {
+  min-height: 48px;
+  padding: 0 24px;
+  font-size: var(--text-sm);
+}
+
+.lg {
+  min-height: 56px;
+  padding: 0 32px;
+  font-size: var(--text-base);
+}
+
+.primary {
+  background: var(--blue);
+  color: var(--bg);
+}
+
+.primary:hover {
+  background: var(--blue-strong);
+}
+
+.ghost {
+  background: var(--panel);
+  border-color: var(--panel-edge);
+  color: var(--ink);
+}
+
+.ghost:hover {
+  border-color: var(--ink-dim);
+}
+
+.alert {
+  background: var(--alert);
+  color: var(--bg);
+}
+
+.alert:hover {
+  background: var(--alert-strong);
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  background: var(--panel);
+  border-color: var(--panel-edge);
+  color: var(--ink-dim);
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
