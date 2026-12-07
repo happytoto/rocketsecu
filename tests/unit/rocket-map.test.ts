@@ -11,18 +11,22 @@ import {
   progressAtFrame,
   toMobileCrop,
 } from '@/content/rocket-map'
+import { ROCKET_MODULES as SCHEMA_MODULES } from '@/content/schema'
 
 describe('로켓 모듈 좌표', () => {
   it('모듈은 노즈, 좌 외피, 우 외피, 엔진, 코어 다섯 곳이다', () => {
-    expect([...ROCKET_MODULE_IDS].sort()).toEqual(['core', 'engine', 'nose', 'skinLeft', 'skinRight'])
+    expect([...ROCKET_MODULE_IDS].sort()).toEqual(['core', 'engine', 'nose', 'shellLeft', 'shellRight'])
+    // 콘텐츠 스키마와 같은 이름이다. 둘을 잇는 표를 두지 않는다.
+    expect([...ROCKET_MODULE_IDS].sort()).toEqual([...SCHEMA_MODULES].sort())
+    for (const id of ROCKET_MODULE_IDS) expect(ROCKET_MODULES[id].id).toBe(id)
   })
 
   it('서비스 넷이 모듈 하나씩에 붙고 코어는 서비스가 없다', () => {
     const services = ROCKET_MODULE_IDS.map((id) => ROCKET_MODULES[id].service)
     expect(services.filter(Boolean).sort()).toEqual(['cert', 'check', 'response', 'talent'])
     expect(ROCKET_MODULES.nose.service).toBe('check')
-    expect(ROCKET_MODULES.skinLeft.service).toBe('cert')
-    expect(ROCKET_MODULES.skinRight.service).toBe('response')
+    expect(ROCKET_MODULES.shellLeft.service).toBe('cert')
+    expect(ROCKET_MODULES.shellRight.service).toBe('response')
     expect(ROCKET_MODULES.engine.service).toBe('talent')
     expect(ROCKET_MODULES.core.service).toBeNull()
   })
@@ -42,9 +46,9 @@ describe('로켓 모듈 좌표', () => {
   })
 
   it('부품의 상대 위치가 분해도와 맞는다', () => {
-    const { nose, skinLeft, skinRight, engine, core } = ROCKET_MODULES
-    expect(skinLeft.box.x1).toBeLessThan(core.box.x0)
-    expect(core.box.x1).toBeLessThan(skinRight.box.x0)
+    const { nose, shellLeft, shellRight, engine, core } = ROCKET_MODULES
+    expect(shellLeft.box.x1).toBeLessThan(core.box.x0)
+    expect(core.box.x1).toBeLessThan(shellRight.box.x0)
     expect(nose.box.y1).toBeLessThan(core.box.y0)
     expect(core.box.y1).toBeLessThan(engine.box.y0)
     expect(Math.abs(nose.point.x - core.point.x)).toBeLessThan(0.01)

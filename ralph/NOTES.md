@@ -52,8 +52,9 @@
 - 토큰은 `app/tokens.css`. 색은 토큰만 쓴다. `tests/unit/tokens.test.ts`가 토큰 밖 색을 막는다(검사 폴더는 `STYLED_DIRS`, 새 폴더를 만들면 여기에 더한다).
 - 공통 틀은 `components/layout/`, 기본 부품은 `components/ui/`(`Button`, `Panel`(기본, core, veil), `SectionTitle`, `Label`, `Container`). 새 부품을 만들기 전에 `/dev/ui` 견본을 본다.
 - 파란 버튼 위 글자는 `--bg`를 쓴다(`--ink`는 대비 미달).
-- 메뉴와 긴급 바 문구는 아직 `components/layout/nav.ts` 상수다. `site` 콘텐츠로 바꿀 때 `SiteChrome`이 클라이언트 컴포넌트라 서버에서 읽어 props로 내린다.
-- 아직 없는 주소로 가는 링크는 `prefetch={false}`다. 주소가 생기면 지운다.
+- 헤더, 긴급 접수 바, 하단의 문구는 콘텐츠에서 온다(S1-9). `components/layout/load-chrome.ts`의 `loadChrome()`이 서버에서 읽고 `app/layout.tsx`가 props로 내린다. 메뉴는 `services` 문서의 `order` 순이다. `components/layout/nav.ts`에는 주소 규칙만 있다.
+- `prefetch={false}`는 쓰지 않는다(S1-9에서 모두 지웠다). 없는 주소로 가는 링크를 만들지 않는다.
+- 붙어 있는 헤더의 바탕은 불투명이다. 반투명 바탕에 `backdrop-filter`를 얹는 방식은 붙어서 본문 위를 지나가는 요소에 쓰지 않는다(휴대폰 배치와 화면 배율 2에서 흐림이 빠져 본문이 비쳤다).
 - `e2e/chrome.spec.ts`는 `/`의 링크·버튼 크기(44px)와 Tab 순서를 본다. 첫 화면이나 헤더를 바꾸면 같이 고친다.
 
 ## 로켓 시퀀스 (S1-4)
@@ -74,14 +75,14 @@
 - 인쇄 색은 CSS 시스템 색(`Canvas`, `CanvasText`, `GrayText`)을 쓴다. 인쇄에서만 허용한다.
 - 약관과 처리방침 본문에 "확인 필요"가 남아 있다(약관 7곳, 처리방침 11곳). 본문은 콘텐츠라 화면이 가리지 않는다. 전환(S5) 전에 콘텐츠에서 채운다.
 - 본문 안 `#` 링크는 한글 제목 id도 받는다.
-- 헤더와 하단에 `/docs`로 가는 링크가 아직 없다.
+- 하단의 "안내" 묶음에 `/docs` 링크가 있다(`site.footer.groups`). 헤더에는 없다.
 - `npm run e2e`는 기본 포트 3100을 쓴다. 병렬로 돌릴 때는 `E2E_PORT`로 바꾼다.
 
 ## 첫 화면 (S1-5)
 자세한 내용은 `ralph/notes/S1-5.md`.
 - 구성은 `components/home/`. 서비스 링크는 넓은 화면의 라벨과 좁은 화면의 목록 두 벌이고 같은 미디어 조건으로 한 벌만 보인다(조건 글자가 CSS 두 파일에 같아야 하고 단위 테스트가 묶는다).
-- 양식 자리는 `components/home/ApplySection.tsx`의 `data-apply-form-slot`. 설정은 `site.home.closing.form`.
-- 콘텐츠 스키마의 모듈 이름은 `shellLeft`/`shellRight`, 좌표표는 `skinLeft`/`skinRight`다. `components/home/model.ts`가 잇는다.
+- 신청 칸(`components/home/ApplySection.tsx`)은 문의 양식이 가운데고(`data-apply-form-slot`, 설정은 `site.home.closing.form`), 서비스별 신청 링크와 긴급 접수 버튼이 그 옆(좁은 화면은 아래)이다. 긴급 접수와 같은 주소로 가는 서비스 줄은 `components/home/model.ts`가 뺀다.
+- 모듈 이름은 콘텐츠 스키마와 좌표표가 같다(`shellLeft`/`shellRight`). 잇는 표는 없다.
 - 세로가 짧은 휴대폰(375x667, 360x640, 320x568)에서 처음 열면 소개 문장이 화면 아래로 38~45px 걸린다.
 - 첫 화면 전송량(운영 빌드, gzip): 문서 8KB, JS 191KB, CSS 8KB, 글꼴 2,032KB(Pretendard 한 벌이 대부분), 첫 프레임 19KB, 프레임 전체 PC 3,385KB·휴대폰 1,776KB. 글꼴 줄이기는 S1-8에서 한다.
 - 운영 서버 프로세스 이름은 `next-server`다. `pkill -f "next start"`로는 죽지 않는다. `fuser <포트>/tcp`로 찾는다. 안 죽은 서버가 새 빌드를 읽으면 CSS가 500이 된다.
@@ -95,3 +96,11 @@
 - 오류 표시에는 `--alert`을 쓰지 않는다(긴급 접수 전용). `--ink` 글자와 "!" 표시, 두꺼운 테두리로 알린다.
 - 확인된 상품(`verified: true`)이 시드에 없어 금액이 나오는 요금 화면은 캡처로 보지 못했다.
 - 날짜 입력 칸의 표기는 기기 언어를 따른다. 계산 결과는 항상 한국어 표기다.
+
+## 연결 (S1-9)
+자세한 내용은 `ralph/notes/S1-9.md`.
+- 공통 틀의 값은 `components/layout/chrome.ts`의 `buildChromeModel(site, services)`가 만든다. 콘텐츠에 없는 화면 글자(건너뛰기, "사업자 정보"와 칸 이름)는 같은 파일의 `LAYOUT_COPY`.
+- `site.nav`는 `{ label, cta }`뿐이다(메뉴 항목은 `services` 문서). `site.footer.groups`에는 서비스가 아닌 묶음만 적는다.
+- 사업자 정보는 확인된 칸만 하단에 보인다. 지금은 전부 "확인 필요"라 묶음이 없다. 결제를 켜기 전에 법정 표시 값이 채워졌는지 막는 검사는 아직 없다(S5-1에서 한다).
+- 메뉴가 한 줄에 안 들어가면 메뉴 줄 안에서만 옆으로 밀린다(휴대폰, PC 모두). 서비스 넷은 320px에서 한 줄에 들어간다.
+- 링크 미리 받기가 켜져 있어, 양식 e2e는 `watchRequests`로 미리 받기 요청을 따로 센다. "요청 0건"을 그대로 쓰면 화면에 들어온 링크 때문에 실패한다.

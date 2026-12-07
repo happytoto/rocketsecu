@@ -1,22 +1,23 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
-import { APPLY_LABEL, BRAND, SERVICES, applyHref, isCurrent } from './nav'
+import type { HeaderModel } from './chrome'
+import { applyHref, isCurrent } from './nav'
 import styles from './SiteHeader.module.css'
 
 /**
- * 헤더: 로고 글자, 서비스 넷, 신청.
- * 서비스 주소가 아직 없는 동안에는 미리 받기를 끈다(없는 주소를 미리 받으면 404가 콘솔에 남는다).
+ * 헤더: 로고 글자, 서비스 메뉴, 신청.
+ * 메뉴는 services 문서의 순서 그대로다. 지금 보는 서비스에는 aria-current를 붙인다.
  */
-export function SiteHeader({ pathname }: { pathname: string }) {
+export function SiteHeader({ header, pathname }: { header: HeaderModel; pathname: string }) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link href="/" className={styles.brand}>
-          {BRAND.name}
+          {header.brand}
         </Link>
-        <nav className={styles.nav} aria-label="서비스">
+        <nav className={styles.nav} aria-label={header.navLabel}>
           <ul className={styles.list}>
-            {SERVICES.map((service) => (
+            {header.services.map((service) => (
               <li key={service.id}>
                 <Link
                   href={service.href}
@@ -29,8 +30,8 @@ export function SiteHeader({ pathname }: { pathname: string }) {
             ))}
           </ul>
         </nav>
-        <Button href={applyHref(pathname)} prefetch={false} size="sm" className={styles.apply}>
-          {APPLY_LABEL}
+        <Button href={applyHref(pathname, header.services, header.apply.href)} size="sm" className={styles.apply}>
+          {header.apply.label}
         </Button>
       </div>
     </header>

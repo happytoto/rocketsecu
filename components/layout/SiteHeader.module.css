@@ -1,14 +1,26 @@
 /*
  * 휴대폰: 로고 줄(위)과 메뉴 줄(아래) 두 줄. 스크롤하면 로고 줄만큼 위로 올라가고 메뉴 줄만 붙어 남는다.
  * PC(768px 이상): 한 줄. --header-brand-h가 0이라 그대로 붙는다.
+ *
+ * 바탕은 불투명하다. 반투명 바탕에 뒤를 흐리는 방식(backdrop-filter)은 쓰지 않는다:
+ * 흐림이 빠지면(지원하지 않는 브라우저, 또는 헤더 윗부분이 화면 밖으로 나간 채 붙는 휴대폰 배치에서
+ * 화면 배율 2인 Chromium) 뒤로 지나가는 본문 글자가 또렷이 비쳐 메뉴 글자와 겹쳐 읽힌다.
  */
 .header {
   position: sticky;
   top: calc(-1 * var(--header-brand-h));
   z-index: 50;
-  background: var(--bg-veil);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: var(--bg);
+}
+
+/* 헤더 밑으로 들어가는 본문이 칼로 자른 듯 끊기지 않게, 아래 끝을 바탕색으로 짧게 흐린다 */
+.header::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 12px;
+  background: linear-gradient(to bottom, var(--bg), transparent);
+  pointer-events: none;
 }
 
 .inner {
@@ -44,8 +56,12 @@
   height: var(--header-nav-h);
   display: flex;
   align-items: center;
-  /* 아주 좁은 화면에서는 메뉴 줄 안에서만 옆으로 민다. 화면 전체는 넘치지 않는다 */
+  /*
+   * 서비스가 늘거나 화면이 아주 좁아 한 줄에 다 들어가지 않으면 메뉴 줄 안에서만 옆으로 민다.
+   * 화면 전체는 넘치지 않고, 신청 버튼은 밀리지 않고 제자리에 남는다.
+   */
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
@@ -125,15 +141,20 @@
     height: var(--tap-min);
   }
 
+  /*
+   * PC에서도 메뉴가 신청 버튼까지 닿으면 메뉴 줄 안에서만 옆으로 민다(버튼을 덮거나 화면을 넘기지 않는다).
+   * 줄이 넘침을 숨기므로, 바깥에 그리는 초점 표시가 잘리지 않게 양옆에 6px 자리를 둔다.
+   */
   .nav {
     flex: 1;
-    overflow: visible;
+    margin-inline: -6px;
   }
 
   .list {
     flex: none;
     justify-content: flex-start;
     gap: 30px;
+    padding-inline: 6px;
   }
 
   .link {

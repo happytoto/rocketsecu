@@ -16,7 +16,7 @@
   --alert: #ef4444; /* 해킹대응 긴급 접수에만 */
 
   /* 기준 색에서 만든 값 */
-  --bg-veil: color-mix(in srgb, var(--bg) 82%, transparent); /* 붙어 다니는 헤더 바탕 */
+  --bg-veil: color-mix(in srgb, var(--bg) 82%, transparent); /* 영상이나 조명 위에 놓는 패널과 라벨의 바탕 */
   /* 로켓 화면 가장자리를 바탕색으로 흐릴 때 쓰는 두 단계 */
   --bg-fade-strong: color-mix(in srgb, var(--bg) 70%, transparent);
   --bg-fade-soft: color-mix(in srgb, var(--bg) 30%, transparent);

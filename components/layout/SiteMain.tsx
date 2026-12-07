@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { LAYOUT_COPY } from './chrome'
 import styles from './SiteMain.module.css'
 
 export const CONTENT_ID = 'content'
@@ -7,7 +8,7 @@ export const CONTENT_ID = 'content'
 export function SkipLink() {
   return (
     <a href={`#${CONTENT_ID}`} className={styles.skip}>
-      본문으로 건너뛰기
+      {LAYOUT_COPY.skip}
     </a>
   )
 }

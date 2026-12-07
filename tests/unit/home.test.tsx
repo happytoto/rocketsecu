@@ -73,22 +73,39 @@ describe('첫 화면(서버가 내려주는 HTML)', () => {
     }
   })
 
-  it('신청 칸은 양식 대신 서비스 넷의 신청 칸으로 보내고, 긴급 접수와 양식 자리를 둔다', async () => {
+  it('신청 칸: 양식 자리에 일반 문의 양식이 있고, 그 뒤에 서비스를 정한 방문자의 길과 긴급 접수가 온다', async () => {
     const site = await getContent('site', 'main')
     const services = await listContent('services')
     const apply = html.slice(html.indexOf('<section id="apply"'))
+    const { form, direct, emergency } = site!.home.closing
     expect(apply).toContain(site?.home.closing.title)
+    expect(apply).toContain(site?.home.closing.lead)
+
+    // 양식은 자리 표시 안에 있다: 종류, 이름, 고르는 항목, 보내기 버튼이 콘텐츠 값이다.
+    const slot = apply.slice(apply.indexOf('data-apply-form-slot'), apply.indexOf(direct.title))
+    expect(slot).toContain(`data-form-kind="${form.kind}"`)
+    expect(slot).toMatch(new RegExp(`<form[^>]*aria-label="${form.label}"`))
+    expect(slot).toContain(form.notice)
+    for (const option of form.choices[0].options) expect(slot, option).toContain(`value="${option}"`)
+    expect(slot).toMatch(new RegExp(`<button[^>]*type="submit"[^>]*>${form.submitLabel}</button>`))
+    expect(slot.match(/<textarea/g)).toHaveLength(1)
+
+    // 순서: 양식, 서비스 목록, 긴급 접수. 긴급 접수와 같은 곳으로 가는 줄은 목록에 없다.
+    const direct_ = services.filter((service) => `/${service.id}#apply` !== emergency.href)
+    expect(direct_.map((service) => service.id)).toEqual(['cert', 'check', 'talent'])
     expect(links(apply).map(([, href]) => href)).toEqual([
-      ...services.map((service) => `/${service.id}#apply`),
-      site?.home.closing.emergency.href,
+      '/privacy',
+      ...direct_.map((service) => `/${service.id}#apply`),
+      emergency.href,
     ])
-    for (const service of services) {
+    for (const service of direct_) {
       const [label] = links(apply).find(([, href]) => href === `/${service.id}#apply`) ?? ['']
       expect(label).toContain(service.name)
       expect(label).toContain(service.motion.cta.label)
     }
-    expect(apply).toContain('data-apply-form-slot')
-    expect(apply).not.toMatch(/<form|<input|<textarea/)
+    expect(links(apply).at(-1)).toEqual([emergency.label, emergency.href])
+    expect(apply.indexOf('</form>')).toBeLessThan(apply.indexOf(direct.title))
+    expect(links(apply).filter(([, href]) => href === emergency.href)).toHaveLength(1)
   })
 
   it('스크립트가 꺼진 브라우저를 위한 규칙과 분해도를 싣는다', () => {

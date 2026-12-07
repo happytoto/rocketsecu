@@ -397,8 +397,14 @@ async function verifyScrub(browser, baseUrl, viewport) {
   await wait(400)
   const atEnd = await page.evaluate(() => {
     const heading = document.querySelector('h1')
+    // 견본 아래에 공통 하단이 있어, 문서 끝에서는 제목이 화면 위로 지나가 있다. 끝까지 내려간 것을 확인한 뒤 제목 자리로 돌아가 본다.
+    const reachedEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
+    heading.scrollIntoView({ block: 'center', behavior: 'instant' })
     const box = heading.getBoundingClientRect()
-    return { visible: box.top >= 0 && box.bottom <= window.innerHeight, text: heading.textContent }
+    // 붙어 있던 로켓 화면이나 헤더가 제목을 덮고 있지 않아야 한다.
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+    const shown = box.top >= 0 && box.bottom <= window.innerHeight && Boolean(hit && heading.contains(hit))
+    return { visible: reachedEnd && shown, text: heading.textContent }
   })
   check(`${tag}: 시퀀스 뒤 내용으로 넘어간다`, atEnd.visible, atEnd.text ?? '')
 

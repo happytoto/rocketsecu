@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { EmergencyBar } from '@/components/layout/EmergencyBar'
+import { loadChrome } from '@/components/layout/load-chrome'
 import { Button, Container, Label, Panel, SectionTitle } from '@/components/ui'
 import styles from './page.module.css'
 import { readTokens } from './read-tokens'
@@ -24,7 +25,7 @@ const BASE_COLORS = [
 ]
 
 const DERIVED_COLORS = [
-  { name: '--bg-veil', use: '붙어 다니는 헤더 바탕' },
+  { name: '--bg-veil', use: '영상 위 패널과 라벨의 바탕' },
   { name: '--blue-strong', use: '버튼에 올렸을 때' },
   { name: '--blue-wash', use: '글자 선택 영역' },
   { name: '--core-edge', use: '공통 기능 패널 테두리' },
@@ -44,11 +45,12 @@ const TYPE_SCALE = [
   { token: '--text-label', sample: 'NOSE 01 / 취약점점검 / 2026.12.07', note: '라벨. Space Grotesk' },
 ]
 
-export default function UiSamplesPage() {
+export default async function UiSamplesPage() {
   // 견본은 개발 서버에서만 본다. 운영 빌드에서는 404.
   if (process.env.NODE_ENV === 'production') notFound()
 
   const values = new Map(readTokens().map((token) => [token.name, token.value]))
+  const { chrome } = await loadChrome()
 
   return (
     <main className={styles.main}>
@@ -214,7 +216,7 @@ export default function UiSamplesPage() {
           <SectionTitle id="ui-emergency" title="긴급 접수 바" lead="첫 화면, 서비스, 문서 화면의 맨 위에만 둡니다. 이 견본 화면에는 붙지 않으므로 아래에 따로 그렸습니다." />
         </Container>
         <div className={styles.barSample}>
-          <EmergencyBar />
+          <EmergencyBar emergency={chrome.emergency} />
         </div>
       </section>
     </main>

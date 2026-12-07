@@ -1,20 +1,12 @@
 // 서비스 화면의 큰 그림: 분해가 끝난 마지막 프레임에서 그 서비스의 모듈 둘레만 확대해 보여준다.
 // 새 그림 파일을 만들지 않고, 이미 있는 프레임(PC용, 휴대폰용)을 CSS로 잘라 쓴다.
-// 좌표는 content/rocket-map.ts의 모듈 표시 자리(point)를 기준으로 계산한다.
+// 좌표는 content/rocket-map.ts의 모듈 표시 자리(point)를 기준으로 계산한다. 모듈 이름은 콘텐츠 스키마와 좌표표가 같다.
 
 import { FRAME_SETS, frameUrl } from '@/components/rocket/sequence'
 import type { RocketVariant } from '@/components/rocket/sequence'
 import { ROCKET_FRAME, ROCKET_MODULES } from '@/content/rocket-map'
-import type { RocketBox, RocketModuleId, RocketPoint } from '@/content/rocket-map'
+import type { RocketBox, RocketPoint } from '@/content/rocket-map'
 import type { ServiceModule } from '@/content/schema'
-
-/** 콘텐츠 스키마의 모듈 이름을 좌표표의 이름으로 바꾼다(외피의 이름이 서로 다르다). */
-export const ROCKET_MAP_ID: Record<ServiceModule, RocketModuleId> = {
-  nose: 'nose',
-  shellLeft: 'skinLeft',
-  shellRight: 'skinRight',
-  engine: 'engine',
-}
 
 export interface ModuleWindow {
   /** 창의 크기. 원본 프레임(1920x1080) 픽셀이다. 작을수록 크게 확대된다. */
@@ -72,7 +64,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 /** 모듈 하나를 한 벌(PC용 또는 휴대폰용)의 마지막 프레임에서 잘라 보여줄 창을 계산한다. */
 export function moduleView(module: ServiceModule, variant: RocketVariant): ModuleView {
   const set = FRAME_SETS[variant]
-  const { point } = ROCKET_MODULES[ROCKET_MAP_ID[module]]
+  const { point } = ROCKET_MODULES[module]
   const window = moduleWindow(module, variant)
   const width = window.width / ROCKET_FRAME.width
   const height = window.height / ROCKET_FRAME.height
