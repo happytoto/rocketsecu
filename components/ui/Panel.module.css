@@ -1,0 +1,18 @@
+.panel {
+  padding: var(--panel-pad);
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-panel);
+}
+
+.core {
+  background: var(--core-wash);
+  border-color: var(--core-edge);
+}
+
+/* 밝은 영상 위에서도 글자가 읽히게 바탕을 어둡게 깔고 뒤를 흐린다 */
+.veil {
+  background: var(--bg-veil);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}

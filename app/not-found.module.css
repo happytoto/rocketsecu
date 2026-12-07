@@ -1,0 +1,7 @@
+.main {
+  padding-block: clamp(72px, 14vh, 160px);
+}
+
+.actions {
+  margin-top: 36px;
+}

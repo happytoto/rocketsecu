@@ -1,0 +1,159 @@
+/*
+ * 휴대폰: 로고 줄(위)과 메뉴 줄(아래) 두 줄. 스크롤하면 로고 줄만큼 위로 올라가고 메뉴 줄만 붙어 남는다.
+ * PC(768px 이상): 한 줄. --header-brand-h가 0이라 그대로 붙는다.
+ */
+.header {
+  position: sticky;
+  top: calc(-1 * var(--header-brand-h));
+  z-index: 50;
+  background: var(--bg-veil);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.inner {
+  width: min(100%, var(--page-max));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'brand brand'
+    'nav apply';
+  align-items: center;
+  column-gap: 10px;
+}
+
+.brand {
+  grid-area: brand;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--tap-min);
+  height: var(--header-brand-h);
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.nav {
+  grid-area: nav;
+  min-width: 0;
+  height: var(--header-nav-h);
+  display: flex;
+  align-items: center;
+  /* 아주 좁은 화면에서는 메뉴 줄 안에서만 옆으로 민다. 화면 전체는 넘치지 않는다 */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar {
+  display: none;
+}
+
+.list {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  color: var(--ink-dim);
+  font-size: clamp(0.75rem, 3.3vw, 0.9375rem);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.18s var(--ease);
+}
+
+.link:hover {
+  color: var(--ink);
+}
+
+.link[aria-current='page'] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--blue);
+}
+
+/* 메뉴 줄이 넘침을 숨기므로 초점 표시를 안쪽에 그린다 */
+.link:focus-visible {
+  outline-offset: -2px;
+}
+
+.apply {
+  grid-area: apply;
+}
+
+/* 폭 320px 기기에서도 서비스 넷과 신청이 한 줄에 들어가게 간격을 줄인다 */
+@media (max-width: 359px) {
+  .inner {
+    column-gap: 6px;
+  }
+
+  .list {
+    gap: 2px;
+  }
+
+  .link {
+    letter-spacing: -0.03em;
+  }
+
+  .inner .apply {
+    padding-inline: 12px;
+  }
+}
+
+@media (min-width: 768px) {
+  .inner {
+    display: flex;
+    gap: 44px;
+    height: var(--header-nav-h);
+  }
+
+  .brand {
+    height: var(--tap-min);
+  }
+
+  .nav {
+    flex: 1;
+    overflow: visible;
+  }
+
+  .list {
+    flex: none;
+    justify-content: flex-start;
+    gap: 30px;
+  }
+
+  .link {
+    font-size: var(--text-sm);
+    letter-spacing: 0;
+  }
+
+  .link:focus-visible {
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition: none;
+  }
+}
+
+@media print {
+  .header {
+    display: none;
+  }
+}

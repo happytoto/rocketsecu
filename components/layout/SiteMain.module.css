@@ -1,0 +1,36 @@
+.content {
+  flex: 1 0 auto;
+}
+
+/* 건너뛰기 링크로 옮겨 온 초점은 본문 전체에 테두리를 그리지 않는다 */
+.content:focus {
+  outline: none;
+}
+
+.skip {
+  position: absolute;
+  top: 8px;
+  left: var(--gutter);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: var(--blue);
+  color: var(--bg);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+@media print {
+  .skip {
+    display: none;
+  }
+}
