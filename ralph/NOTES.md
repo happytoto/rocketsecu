@@ -76,3 +76,12 @@
 - 본문 안 `#` 링크는 한글 제목 id도 받는다.
 - 헤더와 하단에 `/docs`로 가는 링크가 아직 없다.
 - `npm run e2e`는 기본 포트 3100을 쓴다. 병렬로 돌릴 때는 `E2E_PORT`로 바꾼다.
+
+## 첫 화면 (S1-5)
+자세한 내용은 `ralph/notes/S1-5.md`.
+- 구성은 `components/home/`. 서비스 링크는 넓은 화면의 라벨과 좁은 화면의 목록 두 벌이고 같은 미디어 조건으로 한 벌만 보인다(조건 글자가 CSS 두 파일에 같아야 하고 단위 테스트가 묶는다).
+- 양식 자리는 `components/home/ApplySection.tsx`의 `data-apply-form-slot`. 설정은 `site.home.closing.form`.
+- 콘텐츠 스키마의 모듈 이름은 `shellLeft`/`shellRight`, 좌표표는 `skinLeft`/`skinRight`다. `components/home/model.ts`가 잇는다.
+- 세로가 짧은 휴대폰(375x667, 360x640, 320x568)에서 처음 열면 소개 문장이 화면 아래로 38~45px 걸린다.
+- 첫 화면 전송량(운영 빌드, gzip): 문서 8KB, JS 191KB, CSS 8KB, 글꼴 2,032KB(Pretendard 한 벌이 대부분), 첫 프레임 19KB, 프레임 전체 PC 3,385KB·휴대폰 1,776KB. 글꼴 줄이기는 S1-8에서 한다.
+- 운영 서버 프로세스 이름은 `next-server`다. `pkill -f "next start"`로는 죽지 않는다. `fuser <포트>/tcp`로 찾는다. 안 죽은 서버가 새 빌드를 읽으면 CSS가 500이 된다.

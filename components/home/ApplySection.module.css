@@ -1,0 +1,181 @@
+/*
+ * 마지막 신청 칸. 왼쪽에 제목과 서비스 고르기, 오른쪽에 다시 조립된 로켓.
+ * 좁은 화면에서는 제목 옆에 로켓을 작게 세운다.
+ */
+
+.section {
+  position: relative;
+  /* 좁은 화면은 제목 옆 로켓이 제목보다 키가 커서 위가 비어 보인다. 위 여백을 줄인다 */
+  padding-block: clamp(40px, 7vw, 96px) var(--space-section);
+}
+
+/* 칸 위의 가는 선. 영상의 조명 방향(왼쪽 파랑, 오른쪽 자홍)을 따른다 */
+.section::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--light-line);
+}
+
+.grid.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  grid-template-areas:
+    'head figure'
+    'body body';
+  column-gap: 16px;
+  row-gap: 28px;
+  align-items: end;
+}
+
+.head {
+  grid-area: head;
+}
+
+.figure {
+  grid-area: figure;
+  position: relative;
+}
+
+/* 그림 가장자리를 바탕색으로 흐린다 */
+.figure::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, var(--bg), var(--bg-fade-soft) 16%, transparent 34%, transparent 66%, var(--bg-fade-soft) 84%, var(--bg)),
+    linear-gradient(to bottom, var(--bg), transparent 10%, transparent 90%, var(--bg));
+}
+
+/* 로켓 한 대가 위아래로 꼭 들어가는 비율과 배율 */
+.image {
+  --still-zoom: 3.4;
+
+  width: 100%;
+  aspect-ratio: 1 / 2;
+}
+
+.body {
+  grid-area: body;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  min-width: 0;
+}
+
+.lead {
+  max-width: var(--text-max);
+  font-size: var(--text-lead);
+  color: var(--ink-dim);
+}
+
+.choices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice {
+  border-top: 1px solid var(--panel-edge);
+}
+
+.choice:last-child {
+  border-bottom: 1px solid var(--panel-edge);
+}
+
+.link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 16px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-size: 1.25rem;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+
+.summary {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--blue);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* 글자가 아니라 테두리로 그린 꺾쇠 */
+.chevron {
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  /* 돌린 네모의 모서리가 줄 끝을 넘지 않게 한다 */
+  margin-right: 3px;
+  transform: rotate(45deg);
+}
+
+.link:hover .action {
+  color: var(--blue-strong);
+}
+
+.emergency {
+  justify-self: stretch;
+}
+
+/* 양식이 끼워지기 전에는 자리를 차지하지 않는다 */
+.formSlot:empty {
+  display: none;
+}
+
+@media (min-width: 600px) {
+  .link {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 24px;
+  }
+
+  .emergency {
+    justify-self: start;
+  }
+}
+
+@media (min-width: 900px) {
+  .grid.grid {
+    grid-template-columns: minmax(0, 1fr) clamp(200px, 22vw, 280px);
+    grid-template-areas:
+      'head figure'
+      'body figure';
+    column-gap: clamp(48px, 7vw, 104px);
+    row-gap: 22px;
+    align-items: start;
+  }
+
+  .section {
+    padding-block: var(--space-section);
+  }
+
+  .figure {
+    align-self: center;
+  }
+}

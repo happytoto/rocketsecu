@@ -1,0 +1,151 @@
+/*
+ * 코어 칸. 왼쪽에 빛나는 코어 그림, 오른쪽에 제목과 공통 기능 넷.
+ * 그림 한가운데(코어)에서 나온 선이 내용 패널의 테두리에 닿는다.
+ * 좁은 화면에서는 제목, 그림, 패널 순으로 쌓고 선이 아래로 내려간다.
+ */
+
+.section {
+  position: relative;
+  padding-block: clamp(40px, 7vw, 96px) var(--space-section);
+}
+
+/* 칸 위의 가는 선. 영상의 조명 방향(왼쪽 파랑, 오른쪽 자홍)을 따른다 */
+.section::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--light-line);
+}
+
+.grid.grid {
+  --core-gap: 28px; /* 그림과 패널 사이. 선이 이만큼을 건넌다 */
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'head'
+    'figure'
+    'panel';
+  row-gap: var(--core-gap);
+}
+
+.head {
+  grid-area: head;
+}
+
+.figure {
+  grid-area: figure;
+  position: relative;
+  /* 화면 좌우 끝까지 넓힌다 */
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+/* 코어가 틀 한가운데에 오게 자른다. 배율 3.3이면 휴대폰용 그림의 범위를 벗어나지 않는다 */
+.image {
+  --still-zoom: 3.3;
+
+  width: 100%;
+  aspect-ratio: 5 / 4;
+}
+
+/* 그림 가장자리를 바탕색으로 흐려, 빛만 어둠 속에 떠 있게 한다 */
+.glow {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, var(--bg), var(--bg-fade-soft) 14%, transparent 30%, transparent 70%, var(--bg-fade-soft) 86%, var(--bg)),
+    linear-gradient(to bottom, var(--bg), var(--bg-fade-soft) 12%, transparent 26%, transparent 74%, var(--bg-fade-soft) 88%, var(--bg));
+}
+
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 1.5px solid var(--core);
+  border-radius: 50%;
+}
+
+/* 코어에서 패널까지 내려가는 선 */
+.wire {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 7px);
+  width: 1px;
+  height: calc(50% - 7px + var(--core-gap));
+  background: linear-gradient(to bottom, var(--core), var(--core-edge));
+}
+
+.panel.panel {
+  grid-area: panel;
+  margin: 0;
+  padding-block: 6px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding-block: 18px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--core-edge);
+}
+
+.name {
+  color: var(--core);
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.benefit {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+@media (min-width: 900px) {
+  .grid.grid {
+    --core-gap: clamp(40px, 6vw, 88px);
+
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+      'figure head'
+      'figure panel';
+    column-gap: var(--core-gap);
+    row-gap: 32px;
+    align-items: start;
+  }
+
+  .figure {
+    margin-inline: 0;
+  }
+
+  .image {
+    aspect-ratio: 4 / 5;
+  }
+
+  /* 선이 오른쪽으로 건너가 패널의 왼쪽 테두리에 닿는다 */
+  .wire {
+    left: calc(50% + 7px);
+    top: 50%;
+    width: calc(50% - 7px + var(--core-gap));
+    height: 1px;
+    background: linear-gradient(to right, var(--core), var(--core-edge));
+  }
+
+  .row {
+    grid-template-columns: 7.5em minmax(0, 1fr);
+    gap: 20px;
+    padding-block: 20px;
+  }
+
+  .benefit {
+    font-size: var(--text-base);
+  }
+}

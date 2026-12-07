@@ -1,0 +1,53 @@
+/*
+ * 프레임 한 장을 잘라 보여주는 틀.
+ * 크기(폭과 비율)와 배율(--still-zoom)은 쓰는 쪽 클래스가 정한다.
+ * 기본값은 :where로 두어 쓰는 쪽 값이 CSS 순서와 상관없이 이긴다.
+ */
+:where(.still) {
+  --still-zoom: 1; /* 틀 폭에 대한 프레임 폭의 배수 */
+  --still-fx: 0.5;
+  --still-fy: 0.5;
+  --still-sx0: 0;
+  --still-sx1: 1;
+}
+
+.still {
+  position: relative;
+  container-type: size;
+  overflow: clip;
+  background: var(--bg);
+}
+
+.frame {
+  --still-w: calc(100cqw * var(--still-zoom));
+
+  position: absolute;
+  width: var(--still-w);
+  height: calc(var(--still-w) * 9 / 16);
+  left: calc(50cqw - var(--still-fx) * var(--still-w));
+  top: calc(50cqh - var(--still-fy) * var(--still-w) * 9 / 16);
+}
+
+.image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 영역 밖을 큰 그림자로 덮어 그 부품만 밝게 남긴다 */
+.highlight {
+  position: absolute;
+  box-shadow: 0 0 0 100cqh var(--bg-fade-strong);
+  outline: 1px solid var(--blue);
+}
+
+/* 휴대폰용 그림은 전체 프레임의 가운데 띠만 담고 있다 */
+@media (max-aspect-ratio: 3 / 4) {
+  .image {
+    left: calc(100% * var(--still-sx0));
+    width: calc(100% * (var(--still-sx1) - var(--still-sx0)));
+  }
+}
