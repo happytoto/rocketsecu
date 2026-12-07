@@ -1,4 +1,12 @@
 node_modules/
-*.zip
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+shots/
+test-results/
+playwright-report/
 .vercel
+.env*.local
 .DS_Store
+*.zip
