@@ -8,7 +8,15 @@ const read = (file: string) => readFileSync(path.join(root, file), 'utf8')
 const tokens = new Map(readTokens(root).map((token) => [token.name, token.value]))
 
 /** 토큰만 써야 하는 곳. 화면이 늘면 여기에 폴더를 더한다. */
-const STYLED_DIRS = ['app/dev/ui', 'components/ui', 'components/layout']
+const STYLED_DIRS = [
+  'app/dev/ui',
+  'app/docs',
+  'app/terms',
+  'app/privacy',
+  'components/ui',
+  'components/layout',
+  'components/docs',
+]
 const STYLED_FILES = ['app/globals.css', 'app/layout.tsx', 'app/not-found.tsx', 'app/not-found.module.css']
 
 function filesUnder(dir: string): string[] {

@@ -1,0 +1,7 @@
+.main {
+  padding-block: clamp(40px, 6vw, 88px) var(--space-section);
+}
+
+.list {
+  margin-top: clamp(40px, 6vw, 72px);
+}

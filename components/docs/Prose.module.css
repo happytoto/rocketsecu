@@ -1,0 +1,233 @@
+/* 긴 글 본문. 한 줄은 본문 폭(42rem)까지, 줄 간격은 넉넉하게 둔다. */
+.prose {
+  font-size: var(--text-base);
+  line-height: 1.8;
+  color: var(--ink);
+}
+
+.prose > * {
+  margin-block: 0;
+}
+
+.prose > * + * {
+  margin-top: 1.1em;
+}
+
+/* 큰 제목마다 선을 그어 조항이 바뀌는 자리를 알린다 */
+.prose h2 {
+  margin-top: 2.4em;
+  padding-top: 1.5em;
+  border-top: 1px solid var(--panel-edge);
+  font-size: var(--title-3);
+  font-weight: 750;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.prose > h2:first-child {
+  margin-top: 0;
+}
+
+.prose h3 {
+  margin-top: 2em;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.prose h4 {
+  margin-top: 1.7em;
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.prose h2 + *,
+.prose h3 + *,
+.prose h4 + * {
+  margin-top: 0.7em;
+}
+
+.prose h2 + h3 {
+  margin-top: 1.2em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+
+.prose li > ul,
+.prose li > ol {
+  margin-block: 0.5em 0;
+}
+
+.prose li + li {
+  margin-top: 0.5em;
+}
+
+.prose li > p {
+  margin: 0;
+}
+
+.prose li > p + p {
+  margin-top: 0.5em;
+}
+
+.prose li::marker {
+  color: var(--ink-dim);
+}
+
+.prose a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.prose a:hover {
+  color: var(--blue-strong);
+  text-decoration-thickness: 2px;
+}
+
+.prose strong {
+  font-weight: 700;
+}
+
+.prose del {
+  color: var(--ink-dim);
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: 1.1em;
+  border-left: 2px solid var(--panel-edge);
+  color: var(--ink-dim);
+}
+
+.prose blockquote > * {
+  margin-block: 0;
+}
+
+.prose blockquote > * + * {
+  margin-top: 0.7em;
+}
+
+.prose code {
+  padding: 0.12em 0.4em;
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  background: var(--panel);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.875em;
+  /* 줄이 바뀌어도 테두리가 끊기지 않게 한다 */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 긴 코드는 코드 칸 안에서만 옆으로 민다 */
+.prose pre {
+  padding: 16px 18px;
+  overflow-x: auto;
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  background: var(--panel);
+  line-height: 1.6;
+  overflow-wrap: normal;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  white-space: pre;
+}
+
+.prose hr {
+  height: 1px;
+  margin-block: 2.4em;
+  border: 0;
+  background: var(--panel-edge);
+}
+
+/* 넓은 표는 표 칸 안에서만 옆으로 민다. 화면 전체는 넘치지 않는다 */
+.prose [data-md='table'] {
+  overflow-x: auto;
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+}
+
+.prose [data-md='table']:focus-visible,
+.prose pre:focus-visible {
+  outline-offset: 2px;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+/* 칸이 글자 하나 폭까지 줄어들지 않게 낱말 단위로만 줄을 바꾼다 */
+.prose th,
+.prose td {
+  min-width: 7em;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--panel-edge);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+
+.prose th {
+  background: var(--panel);
+  color: var(--ink-dim);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media print {
+  .prose {
+    font-size: 11pt;
+    line-height: 1.65;
+  }
+
+  .prose h2,
+  .prose h3,
+  .prose h4 {
+    break-after: avoid;
+  }
+
+  .prose tr,
+  .prose pre,
+  .prose blockquote {
+    break-inside: avoid;
+  }
+
+  /* 종이에서는 누를 수 없으니 바깥 링크의 주소를 글자로 적는다 */
+  .prose a[href^='https:' i]::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.9em;
+  }
+
+  /* 한글이 든 주소는 읽을 수 있는 모양으로 적는다 */
+  .prose a[data-print-href]::after {
+    content: ' (' attr(data-print-href) ')';
+  }
+
+  .prose [data-md='table'],
+  .prose pre {
+    overflow: visible;
+  }
+
+  .prose pre code {
+    white-space: pre-wrap;
+  }
+}

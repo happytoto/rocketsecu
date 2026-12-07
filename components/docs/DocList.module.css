@@ -1,0 +1,108 @@
+.groups {
+  display: grid;
+  gap: clamp(48px, 7vw, 80px);
+}
+
+.heading {
+  font-size: var(--title-3);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.list {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--panel-edge);
+}
+
+/* 한 줄 전체가 누르는 대상이다. 링크는 제목 하나이고 누르는 영역만 줄 전체로 넓힌다 */
+.row {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding-block: 22px;
+  border-bottom: 1px solid var(--panel-edge);
+}
+
+.row:hover .link {
+  text-decoration: underline;
+  text-decoration-color: var(--blue);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.tag:empty {
+  display: none;
+}
+
+.text {
+  display: grid;
+  gap: 8px;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* 초점 표시는 줄 전체에 그린다 */
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+.summary {
+  max-width: var(--text-max);
+  color: var(--ink-dim);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+}
+
+.date {
+  color: var(--ink-dim);
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .row {
+    grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 32px;
+    padding-block: 26px;
+  }
+
+  .text {
+    grid-column: 2;
+  }
+
+  .date {
+    grid-column: 3;
+    white-space: nowrap;
+  }
+
+  .dateLabel {
+    display: none;
+  }
+}
