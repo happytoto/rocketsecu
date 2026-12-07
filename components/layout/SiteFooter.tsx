@@ -18,7 +18,7 @@ export function SiteFooter() {
             <ul className={styles.list}>
               {SERVICES.map((service) => (
                 <li key={service.id}>
-                  <Link href={service.href} prefetch={false} className={styles.link}>
+                  <Link href={service.href} className={styles.link}>
                     {service.name}
                   </Link>
                 </li>
