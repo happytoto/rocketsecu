@@ -1,0 +1,349 @@
+/*
+ * 첫 화면의 로켓 무대: 제목(조립된 로켓 위)과 모듈 라벨(분해된 로켓 위).
+ *
+ * 글자의 등장과 퇴장은 진행도(--rocket-progress)에 맞춘 불투명도와 짧은 이동뿐이다.
+ * 진행도 값이 없을 때(스크립트가 붙기 전, 스크립트가 꺼진 브라우저)는 0으로 본다:
+ * 제목은 보이고 라벨은 숨는다. 움직임 줄이기에서는 아래쪽 미디어 조건이 둘 다 보이게 한다.
+ */
+
+/* ── 무대 크기 ───────────────────────────────────────────── */
+
+/*
+ * 무대는 붙어 있는 헤더 바로 아래에 붙는다.
+ * 높이: 넓은 화면은 헤더 아래를 꽉 채운다.
+ * 세로로 긴 휴대폰은 그림(폭의 4/3)보다 화면이 훨씬 길어서, 처음 열었을 때 보이는 높이
+ * (긴급 접수 바와 헤더 두 줄을 뺀 높이)에 맞춘다. 그래야 그림 아래의 소개 문장이 첫 화면에 들어온다.
+ * 화면이 짧아 그림 위아래에 글자 놓을 자리(108px)가 모자라면 헤더 아래를 꽉 채우는 쪽으로 늘린다.
+ */
+.rocket[data-rocket] {
+  --rocket-stage-top: var(--sticky-h);
+  --rocket-stage-height: max(
+    calc(100svh - var(--bar-h) - var(--header-brand-h) - var(--header-nav-h)),
+    min(calc(100svh - var(--sticky-h)), calc(100vw * 4 / 3 + 108px))
+  );
+}
+
+/* ── 제목 ────────────────────────────────────────────────── */
+
+.hero {
+  --home-hero-end: 0.09; /* 부품이 인라인으로 넣는다 */
+  --hero-fade: clamp(0, calc(var(--rocket-progress, 0) / var(--home-hero-end)), 1);
+  /* 무대 왼쪽 끝에서 로켓 몸통 앞(가로 39%)까지가 글자 자리다 */
+  --hero-left: max(var(--gutter), 5.5cqw);
+  --hero-w: calc(39cqw - var(--hero-left));
+
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  opacity: calc(1 - var(--hero-fade));
+  transform: translateY(calc(var(--hero-fade) * -24px));
+}
+
+/*
+ * 넓은 화면: 로켓이 가운데 있으니 글자는 왼쪽 아래에 둔다.
+ * 처음 열었을 때는 긴급 접수 바만큼 무대 아래쪽이 화면 밖이라, 그만큼 띄운다.
+ */
+.heroInner {
+  position: absolute;
+  left: var(--hero-left);
+  bottom: calc(var(--bar-h) + clamp(20px, 6cqh, 56px));
+  width: var(--hero-w);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.6cqh, 26px);
+}
+
+/* 첫 줄("보안의 네 가지 일을", 8.1em)이 글자 자리에 한 줄로 들어가는 크기 */
+.title {
+  font-size: clamp(1.5rem, calc(var(--hero-w) / 8.1), 3.75rem);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.sub {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2.2cqh, 22px);
+}
+
+/* 영상 위에서는 보조 글자색의 대비가 모자랄 수 있어 본문 글자색을 쓴다 */
+.lead {
+  max-width: 28em;
+  font-size: clamp(0.9375rem, 1.35cqw, 1.1875rem);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+/* 세로로 긴 무대(휴대폰): 그림 위 빈 자리에 제목, 아래 빈 자리에 소개와 안내 */
+@container (max-aspect-ratio: 3 / 4) {
+  .heroInner {
+    inset: 0;
+    width: auto;
+    padding: 14px var(--gutter) 12px;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .title {
+    font-size: clamp(1.375rem, 7.6cqw, 2.125rem);
+  }
+
+  .sub {
+    gap: 8px;
+  }
+
+  .lead {
+    max-width: none;
+    font-size: clamp(0.875rem, 4.1cqw, 1rem);
+    line-height: 1.55;
+  }
+}
+
+/* ── 모듈 라벨 ───────────────────────────────────────────── */
+
+.marks {
+  /* 아래 셋은 부품이 인라인으로 넣는다 */
+  --home-ex0: 0.27; /* 분해도 왼쪽 끝(프레임에 대한 비율) */
+  --home-ex1: 0.66; /* 분해도 오른쪽 끝 */
+  --home-reveal-start: 0.78;
+  --show: clamp(0, calc((var(--rocket-progress, 0) - var(--home-reveal-start)) / 0.06), 1);
+
+  display: contents;
+}
+
+/*
+ * 기준점(RocketMarker) 하나에 지시선, 점, 라벨, 이름표가 달린다. 기준점은 부품 위의 한 점이고 크기가 없다.
+ * 라벨은 분해도 바깥 여백에 놓인다: 분해도 끝에서 --gap만큼 띄우고, 화면 끝 여백을 넘지 않는 폭으로.
+ */
+.anchor {
+  --home-px: 0.5; /* 기준점의 가로 자리. 부품이 인라인으로 넣는다 */
+  --gap: clamp(16px, 2cqw, 32px);
+  --label-max: 18rem;
+  /* 프레임 왼쪽 끝이 화면에서 놓이는 자리. RocketSequence.module.css의 .frame과 같은 계산이다 */
+  --frame-left: clamp(
+    calc(var(--rk-w) * var(--rk-safe-x0) * -1),
+    calc((100cqw - var(--rk-w)) / 2),
+    calc(100cqw - var(--rk-w) * var(--rk-safe-x1))
+  );
+  --room-left: calc(var(--frame-left) + var(--home-ex0) * var(--rk-w) - var(--gap) - var(--gutter));
+  --room-right: calc(
+    100cqw - var(--frame-left) - var(--home-ex1) * var(--rk-w) - var(--gap) - var(--gutter)
+  );
+  --label-w: var(--label-max);
+  --reach: 0px; /* 기준점에서 라벨 안쪽 끝까지 */
+}
+
+/* 기준점 자체는 누를 수 없다. 라벨 링크만 따로 풀어 준다 */
+.marks .anchor {
+  pointer-events: none;
+}
+
+.left {
+  --label-w: min(var(--label-max), var(--room-left));
+  --reach: calc((var(--home-px) - var(--home-ex0)) * var(--rk-w) + var(--gap));
+}
+
+.right {
+  --label-w: min(var(--label-max), var(--room-right));
+  --reach: calc((var(--home-ex1) - var(--home-px)) * var(--rk-w) + var(--gap));
+}
+
+/* 기본은 좁은 화면: 이름표만 보인다 */
+.rule,
+.dot,
+.callout {
+  display: none;
+}
+
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px 5px 9px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-pill);
+  background: var(--bg-veil);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  opacity: var(--show);
+}
+
+.pin::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+/* 좌우 외피의 이름표는 화면 끝에 닿지 않게 안쪽으로 조금 민다 */
+.anchor[data-rocket-module='skinLeft'] .pin {
+  transform: translate(calc(-50% + 8px), -50%);
+}
+
+.anchor[data-rocket-module='skinRight'] .pin {
+  transform: translate(calc(-50% - 8px), -50%);
+}
+
+/* 엔진은 화면 아래 끝에 있어 이름표를 기준점 위에 얹는다 */
+.anchor[data-rocket-module='engine'] .pin {
+  transform: translate(-50%, -100%);
+}
+
+/*
+ * 넓은 화면: 부품 바깥 여백에 라벨을 두고 가는 지시선으로 잇는다.
+ * 같은 조건이 ServiceList.module.css에 있다(그쪽은 목록을 숨긴다). 둘을 같이 고친다.
+ */
+@media (min-width: 1024px) and (min-aspect-ratio: 4 / 3) and (min-height: 480px) {
+  .pin {
+    display: none;
+  }
+
+  .dot {
+    display: block;
+    position: absolute;
+    left: -6px;
+    top: -6px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--blue);
+    opacity: var(--show);
+  }
+
+  /* 기준점에서 라벨 바깥 끝까지 긋는다. 부품 쪽에서부터 그려진다 */
+  .rule {
+    display: block;
+    position: absolute;
+    top: -0.5px;
+    width: calc(var(--reach) + var(--label-w));
+    height: 1px;
+    background: var(--ink-dim);
+    transform: scaleX(var(--show));
+  }
+
+  .left .rule {
+    right: 0;
+    transform-origin: right center;
+  }
+
+  .right .rule {
+    left: 0;
+    transform-origin: left center;
+  }
+
+  .callout {
+    position: absolute;
+    width: var(--label-w);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: var(--ink);
+    text-decoration: none;
+    opacity: var(--show);
+  }
+
+  .left .callout {
+    right: var(--reach);
+  }
+
+  .right .callout {
+    left: var(--reach);
+  }
+
+  .above .callout {
+    bottom: 0;
+    padding-bottom: 14px;
+  }
+
+  .below .callout {
+    top: 0;
+    padding-top: 14px;
+  }
+
+  /* 분해가 끝나 라벨이 보일 때만 누를 수 있다 */
+  .marks[data-revealed='true'] .callout {
+    pointer-events: auto;
+  }
+
+  .name {
+    font-size: clamp(1.25rem, 1.9cqw, 1.75rem);
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    text-decoration: underline;
+    text-decoration-color: var(--blue);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.28em;
+  }
+
+  .line {
+    margin-top: 4px;
+    font-size: clamp(0.8125rem, 1.05cqw, 0.9375rem);
+    line-height: 1.5;
+  }
+
+  .callout:hover .name {
+    color: var(--blue-strong);
+  }
+
+  .anchor:has(.callout:hover) .rule,
+  .anchor:has(.callout:focus-visible) .rule {
+    background: var(--blue-strong);
+  }
+}
+
+/* ── 움직임 줄이기: 정지 그림 두 장 사이에 제목이 일반 흐름으로 놓인다 ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    position: static;
+    container-type: normal;
+    opacity: 1;
+    transform: none;
+  }
+
+  .heroInner {
+    position: static;
+    width: min(100%, var(--page-max));
+    margin-inline: auto;
+    padding: clamp(28px, 5vw, 56px) var(--gutter) clamp(36px, 6vw, 72px);
+    gap: 18px;
+  }
+
+  .title {
+    font-size: clamp(1.75rem, 5vw, 3.5rem);
+  }
+
+  .lead {
+    max-width: var(--text-max);
+    font-size: var(--text-lead);
+  }
+
+  /* 스크롤해도 로켓이 움직이지 않으니 스크롤 안내는 내보내지 않는다 */
+  .sub .hint {
+    display: none;
+  }
+
+  .marks {
+    --show: 1;
+  }
+
+  .marks .callout {
+    pointer-events: auto;
+  }
+}

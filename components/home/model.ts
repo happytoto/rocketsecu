@@ -1,0 +1,141 @@
+// 첫 화면이 쓰는 값을 콘텐츠에서 골라 묶는다. 문구는 전부 콘텐츠에서 온다.
+// 서버에서 만들어 화면 부품에 props로 넘긴다(클라이언트 부품에는 이 값만 간다).
+
+import { ROCKET_EXPLODED_EXTENT, ROCKET_MODULES } from '@/content/rocket-map'
+import type { RocketBox, RocketModuleId, RocketPoint } from '@/content/rocket-map'
+import { isUnverified } from '@/content/schema'
+import type { Service, ServiceModule, Site } from '@/content/schema'
+
+/** 그림 위 라벨이 놓이는 쪽과, 지시선 위에 얹을지 아래에 걸지 */
+export interface CalloutPlacement {
+  side: 'left' | 'right'
+  hang: 'above' | 'below'
+}
+
+/**
+ * 콘텐츠의 모듈 이름과 좌표표의 모듈 이름을 잇고, 라벨 자리를 정한다.
+ * 왼쪽 여백에 노즈(위)와 좌측 외피(가운데), 오른쪽 여백에 우측 외피(가운데)와 엔진(아래)을 둔다.
+ * 노즈는 화면 맨 위에 있어 글자를 지시선 아래에 건다.
+ */
+const MODULE_LAYOUT: Record<ServiceModule, { map: RocketModuleId } & CalloutPlacement> = {
+  nose: { map: 'nose', side: 'left', hang: 'below' },
+  shellLeft: { map: 'skinLeft', side: 'left', hang: 'above' },
+  shellRight: { map: 'skinRight', side: 'right', hang: 'above' },
+  engine: { map: 'engine', side: 'right', hang: 'above' },
+}
+
+export interface HomeService {
+  id: string
+  /** 서비스 화면 주소 */
+  href: string
+  name: string
+  /** 로켓 부품 이름 */
+  part: string
+  /** 분해도에서 이 모듈에 붙는 한 줄 */
+  line: string | null
+  /** 좌표표의 모듈 이름 */
+  mapId: RocketModuleId
+  point: RocketPoint
+  box: RocketBox
+  placement: CalloutPlacement
+}
+
+export interface HomeApplyChoice {
+  id: string
+  /** 그 서비스 화면의 신청 칸 */
+  href: string
+  name: string
+  summary: string | null
+  /** 그 서비스의 신청 버튼 문구 */
+  action: string
+}
+
+export interface HomeModel {
+  hero: { title: string; lead: string | null; scrollHint: string }
+  /** 분해도 위에서 아래 순서(콘텐츠의 modules 순서) */
+  services: HomeService[]
+  /** 분해도의 가로 범위. 라벨은 이 바깥 여백에 놓인다 */
+  extent: { x0: number; x1: number }
+  core: {
+    title: string
+    lead: string | null
+    part: string
+    point: RocketPoint
+    items: { key: string; name: string; benefit: string }[]
+  }
+  closing: {
+    eyebrow: string | null
+    title: string
+    lead: string | null
+    /** 메뉴와 같은 순서(서비스 문서의 order) */
+    choices: HomeApplyChoice[]
+    emergency: { label: string; href: string }
+  }
+}
+
+/** 확인되지 않은 값("확인 필요")은 화면에 내보이지 않는다. */
+function shown(value: string): string | null {
+  return isUnverified(value) ? null : value
+}
+
+function required(value: string, where: string): string {
+  if (isUnverified(value)) throw new Error(`첫 화면: ${where} 값이 아직 "확인 필요"입니다.`)
+  return value
+}
+
+export function buildHomeModel(site: Site, services: Service[]): HomeModel {
+  const byId = new Map(services.map((service) => [service.id, service]))
+  const { hero, modules, core, closing } = site.home
+
+  const homeServices = modules.map((entry): HomeService => {
+    const service = byId.get(entry.service)
+    if (!service) throw new Error(`첫 화면: 모듈 ${entry.module}이 가리키는 서비스 ${entry.service}가 없습니다.`)
+    const layout = MODULE_LAYOUT[entry.module]
+    const mapped = ROCKET_MODULES[layout.map]
+    return {
+      id: service.id,
+      href: `/${service.id}`,
+      name: required(service.name, `services/${service.id}.name`),
+      part: mapped.part,
+      line: shown(entry.line),
+      mapId: layout.map,
+      point: mapped.point,
+      box: mapped.box,
+      placement: { side: layout.side, hang: layout.hang },
+    }
+  })
+
+  return {
+    hero: {
+      title: required(hero.title, 'home.hero.title'),
+      lead: shown(hero.lead),
+      scrollHint: hero.scrollHint,
+    },
+    services: homeServices,
+    extent: { x0: ROCKET_EXPLODED_EXTENT.x0, x1: ROCKET_EXPLODED_EXTENT.x1 },
+    core: {
+      title: required(core.title, 'home.core.title'),
+      lead: shown(core.lead),
+      part: ROCKET_MODULES.core.part,
+      point: ROCKET_MODULES.core.point,
+      items: core.items
+        .filter((item) => !isUnverified(item.name) && !isUnverified(item.benefit))
+        .map((item) => ({ key: item.key, name: item.name, benefit: item.benefit })),
+    },
+    closing: {
+      eyebrow: shown(closing.eyebrow),
+      title: required(closing.title, 'home.closing.title'),
+      lead: shown(closing.lead),
+      choices: services
+        .filter((service) => homeServices.some((item) => item.id === service.id))
+        .map((service) => ({
+          id: service.id,
+          href: `/${service.id}#apply`,
+          name: service.name,
+          summary: shown(service.summary),
+          action: required(service.motion.cta.label, `services/${service.id}.motion.cta.label`),
+        })),
+      emergency: { label: closing.emergency.label, href: closing.emergency.href },
+    },
+  }
+}
