@@ -25,7 +25,7 @@
 ## 로켓 영상
 - 프레임: `legacy/landing/assets/sequence/frame_0001.jpg` ~ `frame_0121.jpg`, 1920x1080, 합계 약 8.3MB.
 - 내용: 프레임 1 부근은 조립된 크롬 로켓, 뒤로 갈수록 위쪽 노즈·링, 좌우 외피, 가운데 빛나는 코어, 아래 엔진·핀으로 분해된다. 배경은 검정에 왼쪽 파랑, 오른쪽 자홍 빛기둥.
-- 분해도는 프레임 가로의 약 32~63% 구간에 걸쳐 있다(대략값, S1-4에서 다시 잰다).
+- 분해도는 마지막 프레임에서 가로 27.3~66.3% 구간이다(실측). 휴대폰용은 25.7~67.9%를 세로 전체로 자른 810x1080(3:4) 61장이다.
 
 ## 하이퍼프레임 (0.10.18, 실행 검증 완료)
 참고 파일은 `ralph/spike-hyperframes/`에 있다(컴포지션 `launch.index.html`, Next.js 사용 예 `next-proof/`).
@@ -55,3 +55,13 @@
 - 메뉴와 긴급 바 문구는 아직 `components/layout/nav.ts` 상수다. `site` 콘텐츠로 바꿀 때 `SiteChrome`이 클라이언트 컴포넌트라 서버에서 읽어 props로 내린다.
 - 아직 없는 주소로 가는 링크는 `prefetch={false}`다. 주소가 생기면 지운다.
 - `e2e/chrome.spec.ts`는 `/`의 링크·버튼 크기(44px)와 Tab 순서를 본다. 첫 화면이나 헤더를 바꾸면 같이 고친다.
+
+## 로켓 시퀀스 (S1-4)
+자세한 내용은 `ralph/notes/S1-4.md`. 로켓을 쓰는 항목은 그 파일을 먼저 읽는다.
+- 프레임: `public/rocket/`에 PC용 1600x900 121장(3.27MB), 휴대폰용 810x1080 61장(1.72MB). `scripts/build-rocket.mjs`로 다시 만든다.
+- 부품: `components/rocket/RocketSequence.tsx`. 진행도는 `onProgress(progress, state)`와 CSS 변수 `--rocket-progress`로 나온다. 견본은 `/dev/rocket`, 브라우저 확인은 `node scripts/verify-rocket.mjs`.
+- 좌표: `content/rocket-map.ts`. 모듈 좌표는 마지막 프레임에서만 정확하다. 표시와 라벨은 시퀀스가 마지막 프레임에 멈춘 뒤에 보여준다(`sequenceEnd` 속성).
+- 노즈 덮개는 프레임 74쯤 화면 위로 빠진다. 마지막 프레임에서 취약점점검 표시는 맨 위 링 묶음에 붙는다.
+- 휴대폰 390x844에서 그림은 390x520으로 가운데 놓이고 위아래 162px씩 바탕색이 남는다. 이 빈 자리에 글자를 놓을 수 있다.
+- 움직임 줄이기에서는 첫 장과 마지막 장만 받고 캔버스와 gsap을 쓰지 않는다.
+- `/rocket/*`은 1년 캐시다(주소에 `?v=`가 붙는다). 프레임을 다시 만들면 개정 값을 올린다.

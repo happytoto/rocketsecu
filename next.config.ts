@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
         source: '/fonts/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],
       },
+      {
+        // 프레임 주소에는 ?v=<개정>이 붙으므로 길게 캐시한다.
+        source: '/rocket/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
     ]
   },
 }

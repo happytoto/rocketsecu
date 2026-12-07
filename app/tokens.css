@@ -17,6 +17,9 @@
 
   /* 기준 색에서 만든 값 */
   --bg-veil: color-mix(in srgb, var(--bg) 82%, transparent); /* 붙어 다니는 헤더 바탕 */
+  /* 로켓 화면 가장자리를 바탕색으로 흐릴 때 쓰는 두 단계 */
+  --bg-fade-strong: color-mix(in srgb, var(--bg) 70%, transparent);
+  --bg-fade-soft: color-mix(in srgb, var(--bg) 30%, transparent);
   --blue-strong: color-mix(in srgb, var(--blue) 80%, var(--ink)); /* 버튼, 링크에 올렸을 때 */
   --blue-wash: color-mix(in srgb, var(--blue) 32%, transparent); /* 글자 선택 영역 */
   --core-edge: color-mix(in srgb, var(--core) 42%, transparent);

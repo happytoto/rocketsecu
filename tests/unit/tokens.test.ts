@@ -8,7 +8,7 @@ const read = (file: string) => readFileSync(path.join(root, file), 'utf8')
 const tokens = new Map(readTokens(root).map((token) => [token.name, token.value]))
 
 /** 토큰만 써야 하는 곳. 화면이 늘면 여기에 폴더를 더한다. */
-const STYLED_DIRS = ['app/dev/ui', 'components/ui', 'components/layout']
+const STYLED_DIRS = ['app/dev/ui', 'app/dev/rocket', 'components/ui', 'components/layout', 'components/rocket']
 const STYLED_FILES = ['app/globals.css', 'app/layout.tsx', 'app/not-found.tsx', 'app/not-found.module.css']
 
 function filesUnder(dir: string): string[] {
@@ -135,8 +135,14 @@ describe('토큰 밖의 색을 쓰지 않는다', () => {
   })
 
   it.each(cssFiles)('%s: 정의된 토큰만 쓴다', (file) => {
-    for (const match of withoutComments(read(file)).matchAll(/var\((--[a-z0-9-]+)/g)) {
-      expect(tokens.has(match[1]), `${file}: ${match[1]}`).toBe(true)
+    // 그 파일 안에서 정의한 변수와, 로켓 부품이 실행 중에 넣는 변수(--rocket-*, --rk-*)는 토큰이 아니어도 된다.
+    // 색 값 자체는 위 검사가 막는다.
+    const css = withoutComments(read(file))
+    const local = new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((match) => match[1]))
+    for (const match of css.matchAll(/var\((--[a-z0-9-]+)/g)) {
+      const name = match[1]
+      const allowed = tokens.has(name) || local.has(name) || /^--(rocket|rk)-/.test(name)
+      expect(allowed, `${file}: ${name}`).toBe(true)
     }
   })
 
