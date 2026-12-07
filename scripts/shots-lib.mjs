@@ -21,6 +21,10 @@ export const VIEWPORTS = [
 /** 인자 없이 실행할 때 찍는 주소. 화면이 늘면 여기에 더한다. */
 export const DEFAULT_ROUTES = [
   '/',
+  '/cert',
+  '/response',
+  '/check',
+  '/talent',
   '/docs',
   '/docs/ransomware',
   '/terms',

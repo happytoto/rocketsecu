@@ -85,3 +85,13 @@
 - 세로가 짧은 휴대폰(375x667, 360x640, 320x568)에서 처음 열면 소개 문장이 화면 아래로 38~45px 걸린다.
 - 첫 화면 전송량(운영 빌드, gzip): 문서 8KB, JS 191KB, CSS 8KB, 글꼴 2,032KB(Pretendard 한 벌이 대부분), 첫 프레임 19KB, 프레임 전체 PC 3,385KB·휴대폰 1,776KB. 글꼴 줄이기는 S1-8에서 한다.
 - 운영 서버 프로세스 이름은 `next-server`다. `pkill -f "next start"`로는 죽지 않는다. `fuser <포트>/tcp`로 찾는다. 안 죽은 서버가 새 빌드를 읽으면 CSS가 500이 된다.
+
+## 서비스 틀과 양식 (S1-6)
+자세한 내용은 `ralph/notes/S1-6.md`.
+- `app/[service]/page.tsx` 하나가 서비스 넷을 정적으로 만든다. 목록에 없는 주소는 404.
+- 칸 부품은 `components/service/`, 양식 부품은 `components/forms/`(서비스 페이지에 묶이지 않고 `form` 정의를 props로 받는다), 검증은 `lib/forms/`의 `checkForm` 하나를 화면과 서버가 같이 쓴다.
+- 접수 저장을 끼울 자리는 `lib/forms/submit.ts`의 `submitApplication` 하나다(S2-7).
+- 시드에 없는 화면 글자는 `components/service/copy.ts`, `components/forms/copy.ts`, `lib/forms/messages.ts`, `lib/forms/fields.ts`에 모여 있다.
+- 오류 표시에는 `--alert`을 쓰지 않는다(긴급 접수 전용). `--ink` 글자와 "!" 표시, 두꺼운 테두리로 알린다.
+- 확인된 상품(`verified: true`)이 시드에 없어 금액이 나오는 요금 화면은 캡처로 보지 못했다.
+- 날짜 입력 칸의 표기는 기기 언어를 따른다. 계산 결과는 항상 한국어 표기다.

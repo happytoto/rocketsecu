@@ -20,7 +20,6 @@ export function SiteHeader({ pathname }: { pathname: string }) {
               <li key={service.id}>
                 <Link
                   href={service.href}
-                  prefetch={false}
                   className={styles.link}
                   aria-current={isCurrent(pathname, service.href) ? 'page' : undefined}
                 >

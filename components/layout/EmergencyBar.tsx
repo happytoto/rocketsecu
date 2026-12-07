@@ -12,7 +12,7 @@ export function EmergencyBar() {
           <strong className={styles.title}>{EMERGENCY.title}</strong>
           <span className={styles.note}>{EMERGENCY.note}</span>
         </p>
-        <Link href={EMERGENCY.href} prefetch={false} className={styles.action}>
+        <Link href={EMERGENCY.href} className={styles.action}>
           {EMERGENCY.action}
         </Link>
       </div>

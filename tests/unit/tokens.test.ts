@@ -19,6 +19,8 @@ const STYLED_DIRS = [
   'components/rocket',
   'components/docs',
   'components/home',
+  'components/service',
+  'components/forms',
 ]
 const STYLED_FILES = ['app/globals.css', 'app/layout.tsx', 'app/not-found.tsx', 'app/not-found.module.css']
 

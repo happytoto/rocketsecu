@@ -1,0 +1,718 @@
+/*
+ * 서비스 틀의 배치. 색은 app/tokens.css의 토큰만 쓴다.
+ * 휴대폰 기준으로 쓰고 768px부터 PC 배치로 바꾼다(ModulePoster의 그림 고르기와 같은 값).
+ */
+.main {
+  padding-bottom: calc(var(--space-section) / 2);
+}
+
+.section {
+  padding-block: calc(var(--space-section) / 2);
+}
+
+/* ── 1. 모션 ─────────────────────────────────────────── */
+
+.hero {
+  padding-top: clamp(28px, 5vw, 64px);
+}
+
+.heroGrid {
+  display: grid;
+  gap: 16px;
+}
+
+.heroText {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.heroTitle {
+  font-size: clamp(2rem, 1.1rem + 3.6vw, 3.5rem);
+  font-weight: 780;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.heroLead {
+  max-width: 30em;
+  color: var(--ink-dim);
+  font-size: var(--text-lead);
+}
+
+.heroActions {
+  margin-top: 8px;
+}
+
+/* 큰 그림. 창(.posterWindow) 안에 프레임 한 장을 크게 놓고 창 밖은 잘라 낸다. */
+.poster {
+  /* 값은 ModulePoster가 넣는다. 아래는 값이 없을 때의 기본이다. */
+  --rk-view-aspect: var(--rk-m-aspect, 1);
+  --rk-view-w: var(--rk-m-w, 100%);
+  --rk-view-h: var(--rk-m-h, 100%);
+  --rk-view-x: var(--rk-m-x, 0%);
+  --rk-view-y: var(--rk-m-y, 0%);
+  --rk-view-fx: var(--rk-m-fx, 50%);
+  --rk-view-fy: var(--rk-m-fy, 50%);
+
+  position: relative;
+  margin: 0;
+}
+
+/* 휴대폰에서는 화면 폭을 다 쓴다 */
+.heroPoster {
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+.posterWindow {
+  position: relative;
+  aspect-ratio: var(--rk-view-aspect);
+  overflow: clip;
+}
+
+.posterFrame {
+  position: absolute;
+  left: var(--rk-view-x);
+  top: var(--rk-view-y);
+  width: var(--rk-view-w);
+  height: var(--rk-view-h);
+  max-width: none;
+  display: block;
+}
+
+/* 창의 가장자리를 바탕색으로 흐린다. 휴대폰은 아래쪽을 길게 흐리고 그 위에 라벨을 놓는다. */
+.posterShade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, var(--bg) 0%, var(--bg-fade-soft) 8%, transparent 18%),
+    linear-gradient(to top, var(--bg) 0%, var(--bg-fade-strong) 7%, var(--bg-fade-soft) 14%, transparent 24%);
+}
+
+.posterChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 11px;
+  background: var(--bg-veil);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-pill);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* 모듈 표시 자리. 점에서 오른쪽 위로 이름표가 붙는다. */
+.posterPart {
+  position: absolute;
+  left: var(--rk-view-fx);
+  top: var(--rk-view-fy);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translate(-6px, -50%);
+}
+
+.posterDot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--bg-veil);
+}
+
+.posterLabels {
+  position: relative;
+  margin: -34px 0 0;
+  padding: 0 var(--gutter);
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.posterLabel {
+  display: flex;
+}
+
+/* ── 2. 이런 상황 ─────────────────────────────────────── */
+
+.rows {
+  margin: clamp(28px, 4vw, 48px) 0 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--panel-edge);
+}
+
+.row {
+  display: grid;
+  gap: 10px;
+  padding-block: 24px;
+  border-top: 1px solid var(--panel-edge);
+}
+
+.rowTitle {
+  font-size: var(--title-3);
+  font-weight: 700;
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+}
+
+.rowBody {
+  color: var(--ink-dim);
+}
+
+/* ── 3. 진행 순서 ─────────────────────────────────────── */
+
+.steps {
+  margin: clamp(28px, 4vw, 48px) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  padding-bottom: 28px;
+}
+
+/* 단계를 잇는 선 */
+.step::before {
+  content: '';
+  position: absolute;
+  left: 0.65rem;
+  top: 2rem;
+  bottom: 4px;
+  width: 1px;
+  background: var(--panel-edge);
+}
+
+.step:last-child {
+  padding-bottom: 0;
+}
+
+.step:last-child::before {
+  display: none;
+}
+
+.stepNo {
+  color: var(--blue);
+  font-family: var(--font-label);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+}
+
+.stepText {
+  display: grid;
+  gap: 6px;
+}
+
+.stepTitle {
+  font-size: var(--title-3);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.stepBody {
+  color: var(--ink-dim);
+}
+
+/* ── 4. 받는 것과 요금 ─────────────────────────────────── */
+
+.offer {
+  margin-top: clamp(28px, 4vw, 48px);
+  display: grid;
+  gap: clamp(36px, 5vw, 64px);
+}
+
+.offerGet {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+
+.deliverables {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+
+.deliverable {
+  display: grid;
+  gap: 4px;
+  padding-block: 18px;
+  border-top: 1px solid var(--panel-edge);
+}
+
+.deliverableTitle {
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.deliverableBody {
+  color: var(--ink-dim);
+  font-size: var(--text-sm);
+}
+
+.offerNote {
+  padding-left: 14px;
+  border-left: 2px solid var(--field-edge);
+  font-size: var(--text-sm);
+}
+
+.quote {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  align-self: start;
+}
+
+.quoteTitle {
+  font-size: var(--title-2);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.quoteNote {
+  color: var(--ink-dim);
+}
+
+.pricing {
+  display: grid;
+  gap: 14px;
+}
+
+.pricingNote {
+  max-width: var(--text-max);
+  color: var(--ink-dim);
+}
+
+.products {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--panel-edge);
+}
+
+.product {
+  display: grid;
+  gap: 18px;
+  padding-block: 26px;
+  border-top: 1px solid var(--panel-edge);
+}
+
+.productHead {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.productName {
+  margin: 0;
+  font-size: var(--title-3);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.productSummary {
+  color: var(--ink-dim);
+}
+
+.price {
+  margin-top: 8px;
+}
+
+.priceAmount {
+  font-family: var(--font-label);
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.priceMeta,
+.priceSplit {
+  color: var(--ink-dim);
+  font-size: var(--text-sm);
+}
+
+.priceQuote {
+  margin-top: 8px;
+  justify-self: start;
+  padding: 4px 12px;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+
+.productFacts {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  font-size: var(--text-sm);
+}
+
+.productFact {
+  display: grid;
+  grid-template-columns: 2.5em minmax(0, 1fr);
+  gap: 14px;
+}
+
+.productFact dt {
+  color: var(--ink-dim);
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  line-height: 1.85;
+}
+
+.productFact dd {
+  margin: 0;
+}
+
+.productIncludes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+/* ── 5. 신청 ─────────────────────────────────────────── */
+
+.apply {
+  display: grid;
+  gap: 32px;
+}
+
+.applyIntro {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.applyLead {
+  max-width: var(--text-max);
+  color: var(--ink-dim);
+  font-size: var(--text-lead);
+}
+
+/* ── 6. 선택 칸: 신고 기한 계산기 ─────────────────────── */
+
+.rules {
+  margin-top: clamp(28px, 4vw, 48px);
+  display: grid;
+  gap: 20px;
+}
+
+.rule {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.ruleHours {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--ink-dim);
+  font-size: var(--text-sm);
+}
+
+.ruleNumber {
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: clamp(2.75rem, 6vw, 4rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.ruleTitle {
+  font-size: var(--title-3);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.ruleScope,
+.ruleDetails,
+.ruleLaws {
+  color: var(--ink-dim);
+  font-size: var(--text-sm);
+}
+
+/* 기한 아래의 요건, 설명, 근거, 신고 안내 링크 */
+.ruleRest {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.ruleList {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 4px;
+  font-size: var(--text-sm);
+}
+
+.ruleDetails {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--panel-edge);
+}
+
+/* 계산 결과가 나오는 자리 */
+.due {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px dashed var(--field-edge);
+  border-radius: 10px;
+}
+
+.dueLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  min-height: 1.9rem;
+}
+
+.dueTerm {
+  color: var(--ink-dim);
+  font-size: var(--text-sm);
+}
+
+.dueTime {
+  font-family: var(--font-label);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dueZone,
+.dueLeft {
+  color: var(--ink-dim);
+  font-size: var(--text-sm);
+}
+
+.dueLeft[data-overdue] {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.ruleLink {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  color: var(--blue);
+  font-size: var(--text-sm);
+  text-underline-offset: 4px;
+}
+
+.disclaimer {
+  max-width: var(--text-max);
+  margin-top: 24px;
+  padding-left: 14px;
+  border-left: 2px solid var(--field-edge);
+  font-size: var(--text-sm);
+}
+
+/* ── 6. 선택 칸: 직무 네 영역 ─────────────────────────── */
+
+.roles {
+  margin: clamp(28px, 4vw, 48px) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  border-bottom: 1px solid var(--panel-edge);
+}
+
+.role {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding-block: 26px;
+  border-top: 1px solid var(--panel-edge);
+}
+
+.roleTitle {
+  font-size: var(--title-3);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.roleBody {
+  color: var(--ink-dim);
+}
+
+.skills {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  letter-spacing: 0.02em;
+}
+
+/* ── PC ─────────────────────────────────────────────── */
+
+@media (min-width: 768px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: clamp(16px, 3vw, 48px);
+  }
+
+  .heroText {
+    gap: 20px;
+    padding-block: 24px;
+  }
+
+  .poster {
+    --rk-view-aspect: var(--rk-pc-aspect, 1);
+    --rk-view-w: var(--rk-pc-w, 100%);
+    --rk-view-h: var(--rk-pc-h, 100%);
+    --rk-view-x: var(--rk-pc-x, 0%);
+    --rk-view-y: var(--rk-pc-y, 0%);
+    --rk-view-fx: var(--rk-pc-fx, 50%);
+    --rk-view-fy: var(--rk-pc-fy, 50%);
+  }
+
+  .heroPoster {
+    margin-inline: 0;
+  }
+
+  /* 왼쪽(글자 쪽)을 길게 흐리고 그 위에 라벨을 세로로 놓는다 */
+  .posterShade {
+    background:
+      linear-gradient(to right, var(--bg) 0%, var(--bg-fade-strong) 12%, var(--bg-fade-soft) 24%, transparent 38%),
+      linear-gradient(to left, var(--bg) 0%, var(--bg-fade-soft) 6%, transparent 14%),
+      linear-gradient(to bottom, var(--bg) 0%, var(--bg-fade-soft) 6%, transparent 14%),
+      linear-gradient(to top, var(--bg) 0%, var(--bg-fade-soft) 6%, transparent 14%);
+  }
+
+  .posterLabels {
+    position: absolute;
+    left: 0;
+    bottom: 12%;
+    margin: 0;
+    padding: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  /* 라벨에서 그림 쪽으로 뻗는 지시선 */
+  .posterLabel {
+    align-items: center;
+    gap: 10px;
+  }
+
+  .posterLabel::after {
+    content: '';
+    width: 36px;
+    height: 1px;
+    background: var(--ink-dim);
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(24px, 4vw, 56px);
+    padding-block: 32px;
+  }
+
+  /* 단계를 가로로 놓고 위쪽 선으로 잇는다 */
+  .steps {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .step {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-content: start;
+    padding: 22px 0 0;
+    border-top: 1px solid var(--panel-edge);
+  }
+
+  .step::before {
+    left: 0;
+    top: -1px;
+    bottom: auto;
+    width: 36px;
+    height: 1px;
+    background: var(--blue);
+  }
+
+  .step:last-child::before {
+    display: block;
+  }
+
+  .offerSplit {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .offer:not(.offerSplit) .deliverables {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(24px, 4vw, 56px);
+  }
+
+  .product {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(24px, 4vw, 56px);
+  }
+
+  .apply {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+  }
+
+  /* 긴 양식을 쓰는 동안 제목과 확인 목록이 옆에 남는다 */
+  .applyIntro {
+    position: sticky;
+    top: calc(var(--sticky-h) + 32px);
+  }
+
+  .rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  /* 두 칸의 제목, 설명, 입력 칸, 기한이 같은 줄에 놓이게 줄을 함께 쓴다. */
+  @supports (grid-template-rows: subgrid) {
+    .rule {
+      grid-row: span 6;
+      grid-template-rows: subgrid;
+    }
+  }
+
+  .roles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(24px, 4vw, 56px);
+  }
+}
