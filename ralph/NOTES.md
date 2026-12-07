@@ -3,7 +3,7 @@
 확인한 것만 적는다. 날짜는 2026-12-07 기준.
 
 ## 저장소
-- 작업 브랜치는 `platform`. `main`은 운영 중인 정적 랜딩(t.aplusnet.net)이라 건드리지 않는다. push 하지 않는다.
+- 작업 브랜치는 `platform`. `main`은 운영 중인 정적 랜딩(t.aplusnet.net)이라 건드리지 않는다. push는 반복 작업자가 하지 않고 총괄이 한다.
 
 ## 앱 골격 (S1-1)
 - 버전: Next.js 16.5.0(Turbopack 기본), React 19.3.1, TypeScript 6.0.3, ESLint 9.39.5, vitest 5.1.2, @playwright/test 1.63.0.
