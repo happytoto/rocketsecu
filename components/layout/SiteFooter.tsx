@@ -30,7 +30,7 @@ export function SiteFooter() {
             <ul className={styles.list}>
               {LEGAL_LINKS.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} prefetch={false} className={styles.link}>
+                  <Link href={item.href} className={styles.link}>
                     {item.name}
                   </Link>
                 </li>

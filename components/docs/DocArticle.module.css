@@ -1,0 +1,167 @@
+.main {
+  padding-block: clamp(40px, 6vw, 88px) var(--space-section);
+}
+
+/* Container의 본문 폭 한 칸을 그대로 쓴다. 칸 사이 간격은 각 칸이 정한다 */
+.article {
+  row-gap: 0;
+}
+
+.header {
+  display: grid;
+  gap: 16px;
+  padding-bottom: clamp(28px, 4vw, 44px);
+}
+
+.title {
+  font-size: var(--title-2);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.summary {
+  color: var(--ink-dim);
+  font-size: var(--text-lead);
+  line-height: 1.65;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.fact {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.fact dt {
+  color: var(--ink-dim);
+  font-size: var(--text-label);
+}
+
+.fact dd {
+  margin: 0;
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.draft {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 18px 20px;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+}
+
+.draftTitle {
+  font-weight: 700;
+}
+
+.draftBody {
+  color: var(--ink-dim);
+}
+
+.toc {
+  margin-bottom: clamp(28px, 4vw, 40px);
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(48px, 7vw, 80px);
+  padding-top: 28px;
+  border-top: 1px solid var(--panel-edge);
+}
+
+/*
+ * 넓은 화면: 본문 칸(본문 폭) 오른쪽에 목차 칸을 하나 더 둔다.
+ * Container의 한 칸 격자를 덮어써야 해서 선택자를 겹쳐 적었다.
+ */
+@media (min-width: 1024px) {
+  .article.article {
+    /* 본문 칸이 먼저 본문 폭을 채우고, 남는 폭을 목차 칸이 쓴다 */
+    grid-template-columns: minmax(0, var(--text-max)) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(40px, 6vw, 96px);
+  }
+
+  .header {
+    grid-area: 1 / 1;
+  }
+
+  .body {
+    grid-area: 2 / 1;
+  }
+
+  .more {
+    grid-area: 3 / 1;
+  }
+
+  .toc {
+    grid-area: 2 / 2 / span 2;
+    max-width: 17rem;
+    margin-bottom: 0;
+  }
+}
+
+/*
+ * 인쇄: 밝은 바탕에 검은 글자. 색을 새로 만들지 않고 토큰 값을 인쇄 장치의 바탕색과 글자색으로 바꾼다.
+ * 문서 화면에서만 바뀌도록 문서가 있는 화면으로 범위를 좁혔다.
+ */
+@media print {
+  :root:has(.article) {
+    color-scheme: light;
+    --bg: Canvas;
+    --ink: CanvasText;
+    --ink-dim: CanvasText;
+    --blue: CanvasText;
+    --blue-strong: CanvasText;
+    --panel: transparent;
+    --panel-edge: GrayText;
+  }
+
+  /* :has()를 모르는 브라우저에서도 본문 글자는 검게 찍힌다 */
+  .article {
+    color-scheme: light;
+    --bg: Canvas;
+    --ink: CanvasText;
+    --ink-dim: CanvasText;
+    --blue: CanvasText;
+    --blue-strong: CanvasText;
+    --panel: transparent;
+    --panel-edge: GrayText;
+    color: var(--ink);
+  }
+
+  body:has(.article) > footer {
+    display: none;
+  }
+
+  .main {
+    padding-block: 0;
+  }
+
+  .article.article {
+    display: block;
+    width: auto;
+    padding-inline: 0;
+  }
+
+  .title {
+    font-size: 22pt;
+  }
+
+  .more {
+    display: none;
+  }
+}
