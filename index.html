@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로켓보안 — IT 보안 전문인력 파견</title>
+<meta name="description" content="검증된 IT 전문인력을 프로젝트 단위로 파견합니다. 평균 매칭 5영업일, 교체 보증 포함.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./js/vendor/three/build/three.module.js",
+    "three/addons/": "./js/vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<!-- ───── 고정 레이어: 파티클(WebGL) ‹ 프레임 시퀀스 ‹ 콘텐츠 ‹ 그레인/비네팅 ───── -->
+<canvas id="gl-particles" aria-hidden="true"></canvas>
+<canvas id="seq-canvas" aria-hidden="true"></canvas>
+<div id="vignette" aria-hidden="true"></div>
+<div id="grain" aria-hidden="true"></div>
+
+<!-- ───── 헤더 ───── -->
+<header class="site-header">
+  <a class="brand" href="#top" data-sfx>
+    <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="14" cy="14" r="4" fill="currentColor"/>
+      <path d="M14 1v5M14 22v5M1 14h5M22 14h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <span>로켓보안</span>
+  </a>
+  <nav class="header-nav">
+    <a href="#services" data-sfx>서비스</a>
+    <a href="#process" data-sfx>진행 절차</a>
+    <a href="#" data-expert-link data-sfx>전문가 등록</a>
+  </nav>
+  <div class="header-actions">
+    <button id="mute-toggle" type="button" aria-label="사운드 켜기" aria-pressed="false" data-sfx>
+      <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="m16 9 5 6M21 9l-5 6"/>
+      </svg>
+      <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/>
+      </svg>
+    </button>
+    <!-- 구글폼 주소는 js/main.js 상단 FORM_URLS 한 곳에서 관리 -->
+    <a id="apply-btn" class="apply-btn" href="#" target="_blank" rel="noopener" data-sfx>
+      인력파견 서비스 신청
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ① 히어로 -->
+  <section class="panel" id="hero">
+    <div class="panel-inner zoom-3d">
+      <p class="eyebrow"><span class="tick"></span>IT 전문인력 파견 서비스</p>
+      <h1>필요한 기술이,<br>다음 주 월요일부터<br><em>출근합니다.</em></h1>
+      <p class="lede">시니어 개발자부터 클라우드·데이터·보안 엔지니어까지.<br>
+      로켓보안은 사전 검증을 마친 전문인력을 프로젝트 단위로 파견합니다.</p>
+      <div class="hero-cta">
+        <a class="btn-primary" href="#" data-form-link data-sfx>신청서 작성하기</a>
+        <a class="btn-ghost" href="#services" data-sfx>서비스 살펴보기</a>
+      </div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true">
+      <span>스크롤하면 로켓이 분해됩니다</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ② 숫자 밴드 -->
+  <section class="panel" id="stats">
+    <div class="panel-inner zoom-3d">
+      <div class="stat-band">
+        <div class="stat">
+          <strong data-count="2400" data-suffix="+">0</strong>
+          <span>등록 전문인력</span>
+        </div>
+        <div class="stat">
+          <strong data-count="5" data-suffix="일">0</strong>
+          <span>평균 매칭 소요</span>
+        </div>
+        <div class="stat">
+          <strong data-count="96.8" data-suffix="%" data-decimal="1">0</strong>
+          <span>프로젝트 유지율</span>
+        </div>
+        <div class="stat">
+          <strong data-count="730" data-suffix="건">0</strong>
+          <span>누적 파견 프로젝트</span>
+        </div>
+      </div>
+      <p class="stat-note">2025년 12월 기준, 자체 집계</p>
+    </div>
+  </section>
+
+  <!-- ③ 서비스 -->
+  <section class="panel tall" id="services">
+    <div class="panel-inner">
+      <div class="section-head zoom-3d">
+        <p class="eyebrow"><span class="tick"></span>Services</p>
+        <h2>분해해 보면,<br>네 개의 전문 영역입니다.</h2>
+      </div>
+      <div class="card-grid">
+        <article class="glass-card" data-tilt>
+          <span class="card-index">01</span>
+          <svg class="card-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 10 5 16l6 6M21 10l6 6-6 6M18 7l-4 18"/></svg>
+          <h3>소프트웨어 개발</h3>
+          <p>프론트엔드·백엔드·모바일. 레거시 유지보수부터 신규 구축까지, 기술 면접을 통과한 개발자만 제안합니다.</p>
+          <ul><li>React · Vue · Next.js</li><li>Java · Kotlin · Go · Python</li><li>iOS · Android · Flutter</li></ul>
+        </article>
+        <article class="glass-card" data-tilt>
+          <span class="card-index">02</span>
+          <svg class="card-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 22a5 5 0 0 1-.6-9.96 7.5 7.5 0 0 1 14.6 1.46A4.5 4.5 0 0 1 22.5 22H9Z"/><path d="M12 26h8"/></svg>
+          <h3>클라우드 · 인프라</h3>
+          <p>구축과 운영을 함께 맡을 수 있는 인력을 보냅니다. 야간 장애 대응 경험을 기준으로 선별합니다.</p>
+          <ul><li>AWS · GCP · Azure</li><li>Kubernetes · Terraform</li><li>DevOps · SRE · FinOps</li></ul>
+        </article>
+        <article class="glass-card" data-tilt>
+          <span class="card-index">03</span>
+          <svg class="card-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 27V15M13 27V5M21 27v-8M29 27H3"/></svg>
+          <h3>데이터 · AI</h3>
+          <p>파이프라인 설계, 모델 서빙, LLM 응용까지. 논문이 아니라 운영 경험으로 검증된 인력입니다.</p>
+          <ul><li>데이터 엔지니어링 · MLOps</li><li>추천 · 예측 모델링</li><li>LLM 응용 · RAG 구축</li></ul>
+        </article>
+        <article class="glass-card" data-tilt>
+          <span class="card-index">04</span>
+          <svg class="card-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3 6 7v7c0 6.3 4.3 11.6 10 13 5.7-1.4 10-6.7 10-13V7L16 3Z"/><path d="m11.5 15.5 3 3 6-6"/></svg>
+          <h3>보안 · QA</h3>
+          <p>모의해킹, 취약점 진단, 테스트 자동화. 감리와 인증 심사 일정에 맞춰 단기 투입도 가능합니다.</p>
+          <ul><li>모의해킹 · 취약점 진단</li><li>ISMS-P · ISO 27001 대응</li><li>QA 자동화 · 성능 테스트</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 진행 절차 -->
+  <section class="panel tall" id="process">
+    <div class="panel-inner">
+      <div class="section-head zoom-3d">
+        <p class="eyebrow"><span class="tick"></span>Process</p>
+        <h2>신청에서 투입까지,<br>길어야 2주입니다.</h2>
+      </div>
+      <ol class="steps">
+        <li class="step zoom-3d">
+          <span class="step-no">01</span>
+          <div>
+            <h3>요구 정의 상담</h3>
+            <p>전담 매니저가 기술 스택, 투입 기간, 근무 형태를 하루 안에 정리해 드립니다.</p>
+          </div>
+        </li>
+        <li class="step zoom-3d">
+          <span class="step-no">02</span>
+          <div>
+            <h3>후보 매칭</h3>
+            <p>48시간 안에 기술 검증을 마친 후보 2~3명의 프로필을 받아보고 직접 면접합니다.</p>
+          </div>
+        </li>
+        <li class="step zoom-3d">
+          <span class="step-no">03</span>
+          <div>
+            <h3>계약 · 투입</h3>
+            <p>계약 체결 후 1주 안에 상주 또는 원격으로 투입합니다. 장비·보안 서약도 저희가 챙깁니다.</p>
+          </div>
+        </li>
+        <li class="step zoom-3d">
+          <span class="step-no">04</span>
+          <div>
+            <h3>운영 관리</h3>
+            <p>월간 업무 리포트를 보내드리고, 적합하지 않다고 판단되면 무상으로 교체합니다.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ⑤ CTA -->
+  <section class="panel" id="cta">
+    <div class="panel-inner zoom-3d">
+      <p class="eyebrow center"><span class="tick"></span>다시 조립됐습니다</p>
+      <h2 class="cta-title">지금 필요한 인력을<br>알려주세요.</h2>
+      <p class="lede center">신청서를 남기시면 전담 매니저가 당일 연락드립니다.</p>
+      <a class="btn-primary xl" href="#" data-form-link data-sfx>
+        인력파견 서비스 신청
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6"/></svg>
+      </a>
+      <a class="btn-ghost expert-cta" href="#" data-expert-link data-sfx>보안 전문가로 등록하기</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <span>© 2026 로켓보안</span>
+  <span>IT 보안 전문인력 파견 · 서울특별시</span>
+  <span class="footer-dim">본 페이지의 3D 영상·사운드는 AI(Higgsfield)로 제작했습니다.</span>
+</footer>
+
+<div id="loader" aria-hidden="true">
+  <div class="loader-core"></div>
+  <span class="loader-label">LOADING&nbsp;ROCKET</span>
+  <div class="loader-bar"><i></i></div>
+</div>
+
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="js/frames.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
