@@ -1,0 +1,307 @@
+<!doctype html>
+<html
+  lang="ko"
+  data-composition-variables='[
+    {"id":"label","type":"string","label":"Mono label","default":"RS-01 / EXPLODED VIEW"},
+    {"id":"headline","type":"string","label":"Headline","default":"보안을 분해해서 보여드립니다"},
+    {"id":"m1","type":"string","label":"Module 1","default":"보안인증컨설팅"},
+    {"id":"m2","type":"string","label":"Module 2","default":"해킹대응"},
+    {"id":"m3","type":"string","label":"Module 3","default":"취약점점검"},
+    {"id":"m4","type":"string","label":"Module 4","default":"기술인력"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>launch</title>
+    <!-- GSAP is a local file: no CDN, so the render and the site work offline and under a strict CSP. -->
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Pretendard Variable";
+        src: url("assets/fonts/PretendardVariable.woff2") format("woff2");
+        font-weight: 45 920;
+        font-style: normal;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "HUD Mono";
+        src: url("assets/fonts/JetBrainsMono-Medium.ttf") format("truetype");
+        font-weight: 500;
+        font-style: normal;
+        font-display: block;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #000;
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #000;
+        color: #fff;
+        font-family: "Pretendard Variable", sans-serif;
+      }
+      #seq {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        display: block;
+      }
+      #shade {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(90deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 34%),
+          linear-gradient(270deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0) 32%);
+      }
+      .mono {
+        font-family: "HUD Mono", monospace;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      #hud-label {
+        position: absolute;
+        left: 96px;
+        top: 88px;
+        font-size: 22px;
+        color: #8fd0ff;
+      }
+      #hud-counter {
+        position: absolute;
+        right: 96px;
+        top: 88px;
+        font-size: 22px;
+        color: rgba(255, 255, 255, 0.62);
+      }
+      #hud-headline {
+        position: absolute;
+        left: 96px;
+        bottom: 132px;
+        width: 620px;
+        font-size: 84px;
+        font-weight: 800;
+        line-height: 1.16;
+        letter-spacing: -0.02em;
+        word-break: keep-all;
+      }
+      #hud-rule {
+        position: absolute;
+        left: 96px;
+        bottom: 96px;
+        width: 620px;
+        height: 2px;
+        background: linear-gradient(90deg, #4db5ff, #ff4fd8);
+        transform-origin: 0 50%;
+      }
+      #hud-modules {
+        position: absolute;
+        left: 1300px;
+        top: 300px;
+        width: 524px;
+        list-style: none;
+      }
+      .mod {
+        display: flex;
+        align-items: baseline;
+        gap: 28px;
+        padding: 30px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.28);
+      }
+      .mod-n {
+        font-size: 20px;
+        color: #ff7be3;
+      }
+      .mod-t {
+        font-size: 46px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      #fade {
+        position: absolute;
+        inset: 0;
+        background: #000;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="launch"
+      data-start="0"
+      data-duration="10"
+      data-fps="30"
+      data-width="1920"
+      data-height="1080"
+    >
+      <canvas id="seq" width="1920" height="1080"></canvas>
+      <div id="shade"></div>
+
+      <div id="hud-label" class="mono" data-var-text="label">RS-01 / EXPLODED VIEW</div>
+      <div id="hud-counter" class="mono">F 000/060</div>
+
+      <h1 id="hud-headline" data-var-text="headline">보안을 분해해서 보여드립니다</h1>
+      <div id="hud-rule"></div>
+
+      <ul id="hud-modules">
+        <li class="mod"><span class="mod-n mono">01</span><span class="mod-t" data-var-text="m1">보안인증컨설팅</span></li>
+        <li class="mod"><span class="mod-n mono">02</span><span class="mod-t" data-var-text="m2">해킹대응</span></li>
+        <li class="mod"><span class="mod-n mono">03</span><span class="mod-t" data-var-text="m3">취약점점검</span></li>
+        <li class="mod"><span class="mod-n mono">04</span><span class="mod-t" data-var-text="m4">기술인력</span></li>
+      </ul>
+
+      <div id="fade"></div>
+    </div>
+
+    <script>
+      (function () {
+        var FRAME_COUNT = 61; // every 2nd frame of the 121-frame source
+        var SEQ_START = 0.4; // seconds
+        var SEQ_DUR = 8.2;
+        var DURATION = 10;
+
+        var canvas = document.getElementById("seq");
+        var ctx = canvas.getContext("2d");
+        var counter = document.getElementById("hud-counter");
+        var frames = new Array(FRAME_COUNT);
+        var drawn = -1;
+        // Diagnostics only: a measuring page may define window.__launchOnMark to time the load.
+        // The composition itself never reads a clock.
+        var marks = (window.__launchMarks = { draws: 0 });
+        function mark(name) {
+          marks[name] = true;
+          if (typeof window.__launchOnMark === "function") window.__launchOnMark(name);
+        }
+
+        function frameUrl(i) {
+          var n = String(i + 1);
+          while (n.length < 3) n = "0" + n;
+          return "assets/frames/f_" + n + ".jpg";
+        }
+
+        function loadFrame(i) {
+          return new Promise(function (resolve, reject) {
+            var img = new Image();
+            img.onload = function () {
+              frames[i] = img;
+              resolve(img);
+            };
+            img.onerror = function () {
+              reject(new Error("frame failed to load: " + frameUrl(i)));
+            };
+            img.src = frameUrl(i);
+          });
+        }
+
+        var ease = gsap.parseEase("power2.inOut");
+
+        // The picture is a pure function of time: the same t always draws the same frame,
+        // whatever was drawn before it. That is what makes a seek-driven render deterministic.
+        function frameAt(t) {
+          var p = (t - SEQ_START) / SEQ_DUR;
+          if (p < 0) p = 0;
+          if (p > 1) p = 1;
+          return Math.round(ease(p) * (FRAME_COUNT - 1));
+        }
+
+        function renderAt(t) {
+          var i = frameAt(t);
+          if (i === drawn || !frames[i]) return;
+          ctx.drawImage(frames[i], 0, 0, 1920, 1080);
+          drawn = i;
+          marks.draws++;
+          var n = String(i);
+          while (n.length < 3) n = "0" + n;
+          counter.textContent = "F " + n + "/0" + (FRAME_COUNT - 1);
+        }
+
+        // With the HyperFrames runtime (CLI render, player with runtime) every seek fires hf-seek.
+        window.addEventListener("hf-seek", function (e) {
+          renderAt(e.detail.time);
+        });
+
+        // Optional live channel: a host page calls player.setRuntimeData("copy", {...}).
+        // Not used by the CLI render (that takes --variables).
+        function applyCopy(copy) {
+          if (!copy || typeof copy !== "object") return;
+          Object.keys(copy).forEach(function (id) {
+            var el = document.querySelector('[data-var-text="' + id + '"]');
+            if (el && typeof copy[id] === "string") el.textContent = copy[id];
+          });
+        }
+        var hf = window.__hyperframes;
+        if (hf && typeof hf.registerRuntimeDataHandler === "function") {
+          hf.registerRuntimeDataHandler("copy", applyCopy);
+        }
+
+        // First frame as early as possible, then the rest; the timeline is registered last.
+        loadFrame(0)
+          .then(function () {
+            renderAt(0);
+            mark("firstFrame");
+            var rest = [];
+            for (var i = 1; i < FRAME_COUNT; i++) rest.push(loadFrame(i));
+            return Promise.all(rest);
+          })
+          .then(function () {
+            mark("allFrames");
+            return document.fonts.ready;
+          })
+          .then(function () {
+            var tl = gsap.timeline({
+              paused: true,
+              // Without the runtime nothing fires hf-seek, so the timeline's own tick draws.
+              onUpdate: function () {
+                renderAt(tl.time());
+              },
+            });
+
+            tl.fromTo("#hud-label", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0.3);
+            tl.fromTo("#hud-counter", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" }, 0.3);
+            tl.fromTo(
+              "#hud-headline",
+              { opacity: 0, y: 48 },
+              { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" },
+              0.8,
+            );
+            tl.fromTo("#hud-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power2.inOut" }, 1.1);
+
+            var mods = document.querySelectorAll(".mod");
+            for (var m = 0; m < mods.length; m++) {
+              tl.fromTo(
+                mods[m],
+                { opacity: 0, x: 40 },
+                { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" },
+                3.0 + m * 1.2,
+              );
+            }
+
+            tl.fromTo("#fade", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.in" }, 9.6);
+            // Pad to the root's data-duration so a player without the runtime reports 10 s too.
+            tl.set({}, {}, DURATION);
+
+            window.__timelines = window.__timelines || {};
+            window.__timelines["launch"] = tl;
+            mark("timeline");
+            renderAt(0);
+          })
+          .catch(function (err) {
+            console.error("[launch] " + (err && err.message ? err.message : err));
+          });
+      })();
+    </script>
+  </body>
+</html>

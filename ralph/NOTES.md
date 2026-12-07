@@ -26,3 +26,13 @@
 - 프레임: `legacy/landing/assets/sequence/frame_0001.jpg` ~ `frame_0121.jpg`, 1920x1080, 합계 약 8.3MB.
 - 내용: 프레임 1 부근은 조립된 크롬 로켓, 뒤로 갈수록 위쪽 노즈·링, 좌우 외피, 가운데 빛나는 코어, 아래 엔진·핀으로 분해된다. 배경은 검정에 왼쪽 파랑, 오른쪽 자홍 빛기둥.
 - 분해도는 프레임 가로의 약 32~63% 구간에 걸쳐 있다(대략값, S1-4에서 다시 잰다).
+
+## 하이퍼프레임 (0.10.18, 실행 검증 완료)
+참고 파일은 `ralph/spike-hyperframes/`에 있다(컴포지션 `launch.index.html`, Next.js 사용 예 `next-proof/`).
+- 같은 컴포지션으로 MP4 렌더(1920x1080, 10초, 약 4MB, 렌더 21초), WebM 렌더, 웹 재생기 재생, 문구 변수 주입, 스크롤 연동이 모두 됐다.
+- 렌더: `DO_NOT_TRACK=1 npx hyperframes render <이름> -o out.mp4`, 문구는 `--variables-file vars.json --strict-variables`. `--format webm` 가능. 모든 실행에 `DO_NOT_TRACK=1`을 붙인다(통계 전송이 기본 켜짐). `init`은 `--skip-skills` 없이는 전역에 스킬을 설치하므로 쓰지 않는다.
+- 컴포지션 규칙: 루트에 `data-composition-id`, `data-duration`, `data-fps`, `data-width`, `data-height`. GSAP 타임라인은 `paused: true`로 만들어 `window.__timelines[id]`에 등록한다. 캔버스는 `hf-seek` 이벤트와 타임라인 `onUpdate` 둘 다에서 그린다. `performance.now()` 같은 시계는 lint 오류다. GSAP과 런타임은 CDN이 아니라 로컬 파일로 싣는다.
+- 재생기(`@hyperframes/player`): Shadow DOM 안의 iframe. 모듈 최상단 import는 빌드에서 `HTMLElement is not defined`로 실패하므로 `useEffect` 안에서 동적 import 한다. 컴포지션은 `public/hf/` 아래 같은 출처 파일로 두고 `src` 방식으로 싣는다(`srcdoc`는 엄격한 CSP에서 막힌다).
+- 한계: 폭 400px에서는 16:9 장면이 368px로 줄어 장면 속 글자가 읽히지 않는다. iframe 안 글자는 검색엔진과 화면 낭독기가 본문으로 읽지 못한다. 라이브 재생은 에셋 포함 6MB대이고 CPU 4배 감속에서 24fps였다. 실제 휴대폰과 iOS Safari는 확인하지 못했다.
+- 용량 기준: 완성 영상 720p MP4 약 0.64MB, WebM(VP9) 약 0.51MB.
+- 결정: 사이트에서는 하이퍼프레임으로 미리 뽑은 영상(PC 16:9, 휴대폰 9:16, WebM과 MP4)과 포스터를 틀고, 제목과 라벨 글자는 영상에 굽지 않고 DOM으로 올린다(콘텐츠를 고치면 바로 바뀌고 검색·낭독이 된다). 영업·SNS용은 같은 컴포지션에 문구 변수를 넣어 글자가 들어간 MP4로 뽑는다. 라이브 재생기는 쓰지 않는다.
